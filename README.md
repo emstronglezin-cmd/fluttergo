@@ -1,0 +1,88 @@
+# Flutter Go 🚀
+
+**L'expérience « Expo Go » pour Flutter.** Une CLI simple qui donne à vos projets
+Flutter un cycle de développement instantané : détection d'environnement,
+liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
+
+> 100 % gratuit et open source (licence MIT).
+
+## Fonctionnalités
+
+- `fluttergo doctor` — diagnostic complet de votre environnement
+  (Flutter, Dart, ADB, Android SDK, licences, toolchain iOS)
+- `fluttergo devices` — liste vos appareils connectés (mobiles, Chrome, Edge…)
+- `fluttergo run` — lance votre app avec **Hot Reload automatique**
+  (watcher sur `lib/**/*.dart`, debounce intelligent) + Hot Restart à la demande
+
+## Installation
+
+### Depuis les sources (recommandé pour l'instant)
+
+Prérequis : [SDK Dart](https://dart.dev/get-dart) ≥ 3.5
+
+```bash
+git clone https://github.com/emstronglezin-cmd/fluttergo.git
+cd fluttergo/cli/fluttergo
+dart pub get
+dart pub global activate --source path .
+```
+
+La commande `fluttergo` est alors disponible partout dans votre terminal.
+
+### Binaires Windows
+
+Téléchargez `fluttergo.exe` depuis les
+[Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases)
+et ajoutez-le à votre `PATH`.
+
+## Utilisation
+
+```bash
+# Vérifier votre environnement
+fluttergo doctor
+
+# Lister les appareils
+fluttergo devices
+
+# Lancer votre app avec Hot Reload automatique
+cd mon_projet_flutter
+fluttergo run
+```
+
+Modifiez un fichier dans `lib/` → l'app se recharge instantanément. ✨
+
+## Plateformes supportées
+
+| Plateforme | Statut |
+|---|---|
+| Web (Chrome/Edge) | ✅ Validé |
+| Android (USB / émulateur) | ✅ Supporté |
+| iOS (depuis Windows) | ⚠️ Détection seule — le build/signature exige macOS (contrainte Apple) |
+| macOS / Linux | ✅ La CLI fonctionne (Dart pur) |
+
+## Comment ça marche ?
+
+Flutter Go pilote le daemon officiel de Flutter (`flutter run --machine`) :
+aucune magie obscure, aucun fork du SDK. Le watcher surveille vos fichiers
+`.dart`, envoie les commandes `app.restart` au daemon et affiche les logs.
+
+## Feuille de route
+
+- [ ] Reconnexion automatique (débrancher/rebrancher sans relancer)
+- [ ] Pairing Wi-Fi sans câble
+- [ ] Multi-appareils simultanés
+- [ ] Logs enrichis (filtres, recherche)
+
+## Contribuer
+
+Les PR sont bienvenues ! Ouvrez une issue pour discuter d'une fonctionnalité.
+
+```bash
+cd cli/fluttergo
+dart analyze   # doit être propre
+dart test      # tests unitaires
+```
+
+## Licence
+
+[MIT](LICENSE) — utilisez-le, modifiez-le, partagez-le librement.

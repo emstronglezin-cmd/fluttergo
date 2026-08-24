@@ -1,0 +1,93 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'commands/devices.dart';
+import 'commands/doctor.dart';
+import 'commands/run.dart';
+
+class FlutterGoCli {
+  FlutterGoCli(this.out, this.err, this.input);
+
+  final StringSink out;
+  final StringSink err;
+  final Stdin? input;
+
+  Future<int> run(List<String> args) async {
+    if (args.isEmpty) {
+      _printUsage();
+      return 0;
+    }
+
+    final command = args.first;
+    switch (command) {
+      case '--help':
+      case '-h':
+      case 'help':
+        _printUsage();
+        return 0;
+      case '--version':
+        out.writeln('Flutter Go CLI 0.1.0');
+        return 0;
+      case 'doctor':
+        return DoctorCommand(out, err).run();
+      case 'devices':
+        return DevicesCommand(out, err).run();
+      case 'run':
+        return RunCommand(out, err).run();
+      default:
+        err.writeln('Unknown command: $command');
+        _printUsage();
+        return 64;
+    }
+  }
+
+  void _printUsage() {
+    out.writeln('''
+Flutter Go 🚀
+
+Usage: fluttergo <command>
+
+Commands:
+  doctor     Check the development environment (Flutter, Dart, Android SDK, ADB, Java)
+  devices    List connected devices and emulators
+  run        Run a Flutter project on a device with Hot Reload
+  help       Show this help
+''');
+  }
+}
+
+/// Runs a process and returns its exit code. Output lines are forwarded to
+/// [onLine] as they arrive.
+Future<Process> spawn(
+  String executable,
+  List<String> arguments, {
+  required StringSink out,
+  required StringSink err,
+  void Function(String line)? onStdout,
+  void Function(String line)? onStderr,
+}) async {
+  try {
+    final process = await Process.start(
+      executable,
+      arguments,
+      runInShell: true,
+    );
+    process.stdout
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+      onStdout?.call(line);
+    });
+    process.stderr
+        .transform(utf8.decoder)
+        .transform(const LineSplitter())
+        .listen((line) {
+      onStderr?.call(line);
+    });
+    return process;
+  } on ProcessException catch (e) {
+    err.writeln('Failed to start "$executable": ${e.message}');
+    rethrow;
+  }
+}
