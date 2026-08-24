@@ -5,6 +5,7 @@ import 'dart:io';
 import 'commands/devices.dart';
 import 'commands/doctor.dart';
 import 'commands/run.dart';
+import 'commands/share.dart';
 import 'commands/wifi.dart';
 
 class FlutterGoCli {
@@ -28,7 +29,7 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.3.0');
+        out.writeln('Flutter Go CLI 0.4.0');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();
@@ -39,6 +40,10 @@ class FlutterGoCli {
       case 'wifi':
         final rest = args.skip(1).toList();
         return WifiCommand(out, err).run(rest);
+      case 'share':
+        return ShareCommand(out, err).run(
+          noBuild: args.contains('--no-build'),
+        );
       default:
         err.writeln('Unknown command: $command');
         _printUsage();
@@ -62,6 +67,9 @@ Commands:
              wifi pair <ip:port>   Android 11+ wireless debugging pairing
              wifi status           show usb/wireless adb devices
              wifi disconnect       disconnect all wireless devices
+  share      Build a debug APK and show a QR code: scan it on your phone
+             to download and install the app (Expo Go style)
+             share [--no-build]    reuse the last built APK
   help       Show this help
 ''');
   }

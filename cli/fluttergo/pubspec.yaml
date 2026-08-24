@@ -1,6 +1,6 @@
 name: fluttergo
 description: Flutter Go — Expo Go-like developer experience for Flutter projects.
-version: 0.3.0
+version: 0.4.0
 publish_to: none
 
 environment:
@@ -8,6 +8,9 @@ environment:
 
 executables:
   fluttergo:
+
+dependencies:
+  qr: ^3.0.2
 
 dev_dependencies:
   test: ^1.25.0

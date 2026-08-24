@@ -4,6 +4,22 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.4.0] - 2026-08-24
+
+### Ajouté
+- Commande **`fluttergo share`** (« Expo Go style ») :
+  - Compile l'APK debug (`flutter build apk --debug`) avec sortie en direct.
+  - Démarre un serveur HTTP local et affiche un **QR code dans le terminal**.
+  - Le téléphone scanne → télécharge → installe l'app. Aucun câble, aucun
+    outil requis sur le téléphone.
+  - `--no-build` pour réutiliser le dernier APK compilé.
+- Nouvelle dépendance runtime : `qr` (génération QR, MIT, pure Dart).
+- Tests : rendu QR ASCII, détection IP LAN privée — 16/16 tests passants.
+
+### Notes
+- Le SDK Android reste nécessaire **sur le PC** pour compiler l'APK
+  (contrainte technique incontournable) ; rien n'est requis sur le téléphone.
+
 ## [0.3.0] - 2026-08-24
 
 ### Ajouté

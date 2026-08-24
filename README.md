@@ -17,6 +17,9 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
   Flutter Go attend son retour et relance tout seul (Phase 5) 🔁
 - **Connexion Wi-Fi sans câble** — `fluttergo wifi` bascule votre téléphone en
   mode sans fil en une commande ; ensuite, plus jamais de câble 📶
+- **Installation par QR code** — `fluttergo share` compile votre app et
+  affiche un QR code : scannez-le sur le téléphone, elle s'installe.
+  L'expérience « Expo Go », sans rien installer sur le téléphone 📲
 
 ## Installation
 
@@ -69,6 +72,20 @@ fluttergo wifi connect <ip>
 
 Modifiez un fichier dans `lib/` → l'app se recharge instantanément. ✨
 
+### Installer l'app sur un téléphone via QR code
+
+```bash
+cd mon_projet_flutter
+fluttergo share
+```
+
+1. La CLI compile l'APK debug et affiche un QR code dans le terminal
+2. Scannez-le avec le téléphone (même Wi-Fi que le PC)
+3. Téléchargez et installez — c'est tout, rien à installer sur le téléphone
+
+> Astuce : `fluttergo share --no-build` réutilise le dernier APK compilé.
+> Le SDK Android est nécessaire sur le PC pour compiler (pas sur le téléphone).
+
 ## Plateformes supportées
 
 | Plateforme | Statut |
@@ -88,8 +105,9 @@ aucune magie obscure, aucun fork du SDK. Le watcher surveille vos fichiers
 
 - [x] Reconnexion automatique (débrancher/rebrancher sans relancer)
 - [x] Pairing Wi-Fi sans câble (`fluttergo wifi`)
-- [ ] Installation depuis un QR code sans SDK Android (« vrai Expo Go »)
+- [x] Installation depuis un QR code (`fluttergo share`)
 - [ ] Multi-appareils simultanés
+- [ ] Hot Reload sans fil sur l'APK partagé (rechargement à distance)
 - [ ] Logs enrichis (filtres, recherche)
 
 ## Contribuer
