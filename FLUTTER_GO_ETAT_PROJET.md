@@ -54,7 +54,8 @@ Brancher un téléphone Android (USB debugging activé) ou démarrer un émulate
 - [ ] Le reste nécessite une machine macOS
 
 ### Phase 4 — Réseau / Pairing
-- [ ] ...
+- [x] `fluttergo wifi` implémenté (v0.3.0) : bascule USB→tcpip auto, connect/pair/disconnect/status, appairage Android 11+ sans câble
+- [ ] Validation manuelle sur appareil physique + réseau local
 
 ### Phase 5 — Reconnexion
 - [x] Reconnexion automatique implémentée (`lib/src/reconnect.dart`) : polling `flutter devices` toutes les 2 s pendant 5 min max, relance de session auto quand l'appareil revient (exit 4 si timeout)

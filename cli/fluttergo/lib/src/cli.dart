@@ -5,6 +5,7 @@ import 'dart:io';
 import 'commands/devices.dart';
 import 'commands/doctor.dart';
 import 'commands/run.dart';
+import 'commands/wifi.dart';
 
 class FlutterGoCli {
   FlutterGoCli(this.out, this.err, this.input);
@@ -27,7 +28,7 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.2.0');
+        out.writeln('Flutter Go CLI 0.3.0');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();
@@ -35,6 +36,9 @@ class FlutterGoCli {
         return DevicesCommand(out, err).run();
       case 'run':
         return RunCommand(out, err).run();
+      case 'wifi':
+        final rest = args.skip(1).toList();
+        return WifiCommand(out, err).run(rest);
       default:
         err.writeln('Unknown command: $command');
         _printUsage();
@@ -52,6 +56,12 @@ Commands:
   doctor     Check the development environment (Flutter, Dart, Android SDK, ADB, Java)
   devices    List connected devices and emulators
   run        Run a Flutter project on a device with Hot Reload
+  wifi       Wireless connection to a phone, no cable needed
+             wifi                  first-time setup from USB (tcpip mode)
+             wifi connect <ip>     connect to a phone on the same network
+             wifi pair <ip:port>   Android 11+ wireless debugging pairing
+             wifi status           show usb/wireless adb devices
+             wifi disconnect       disconnect all wireless devices
   help       Show this help
 ''');
   }

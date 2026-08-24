@@ -4,6 +4,18 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.3.0] - 2026-08-24
+
+### Ajouté
+- Commande **`fluttergo wifi`** : connexion téléphone ↔ PC **sans câble**.
+  - `fluttergo wifi` — configuration initiale : bascule l'appareil USB en mode
+    tcpip (port 5555), lit son IP Wi-Fi et s'y connecte automatiquement.
+  - `fluttergo wifi connect <ip>[:5555]` — connexion directe sur le réseau.
+  - `fluttergo wifi pair <ip>:<port>` — appairage Android 11+ (code à 6
+    chiffres affiché sur le téléphone), aucun câble requis du tout.
+  - `fluttergo wifi status` / `wifi disconnect`.
+- Tests : parseurs `parseAdbDevices` / `parseWlanIp` — 11/11 tests passants.
+
 ## [0.2.0] - 2026-08-24
 
 ### Ajouté

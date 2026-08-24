@@ -15,6 +15,8 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
   (watcher sur `lib/**/*.dart`, debounce intelligent) + Hot Restart à la demande
 - **Reconnexion automatique** — débranchez votre téléphone en plein session :
   Flutter Go attend son retour et relance tout seul (Phase 5) 🔁
+- **Connexion Wi-Fi sans câble** — `fluttergo wifi` bascule votre téléphone en
+  mode sans fil en une commande ; ensuite, plus jamais de câble 📶
 
 ## Installation
 
@@ -51,6 +53,20 @@ cd mon_projet_flutter
 fluttergo run
 ```
 
+### Sans câble (Wi-Fi)
+
+```bash
+# Première fois : branchez le téléphone en USB une seule fois
+fluttergo wifi            # passe le téléphone en mode Wi-Fi et s'y connecte
+
+# Ensuite, débranchez le câble — tout se fait par le réseau :
+fluttergo run
+
+# Android 11+ (sans aucun câble du tout) :
+fluttergo wifi pair <ip>:<port>     # code d'appairage affiché sur le téléphone
+fluttergo wifi connect <ip>
+```
+
 Modifiez un fichier dans `lib/` → l'app se recharge instantanément. ✨
 
 ## Plateformes supportées
@@ -71,8 +87,8 @@ aucune magie obscure, aucun fork du SDK. Le watcher surveille vos fichiers
 ## Feuille de route
 
 - [x] Reconnexion automatique (débrancher/rebrancher sans relancer)
+- [x] Pairing Wi-Fi sans câble (`fluttergo wifi`)
 - [ ] Installation depuis un QR code sans SDK Android (« vrai Expo Go »)
-- [ ] Pairing Wi-Fi sans câble
 - [ ] Multi-appareils simultanés
 - [ ] Logs enrichis (filtres, recherche)
 
