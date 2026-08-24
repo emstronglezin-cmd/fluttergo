@@ -62,6 +62,11 @@ Brancher un téléphone Android (USB debugging activé) ou démarrer un émulate
 - [ ] Validation manuelle : scan réel depuis un téléphone sur le même Wi-Fi
 - [ ] Évolution future : Hot Reload à distance sur l'APK partagé
 
+### Phase 8 — Mode équipe
+- [x] `fluttergo host` (v0.6.0) : session partagée + serveur d'équipe LAN tokenisé (SSE logs live, /push fichiers lib/**, /reload, /restart)
+- [x] `fluttergo join` (v0.6.0) : logs live, reload/restart à la demande, `--watch` pousse les modifs locales de chaque coéquipier vers l'appareil partagé
+- [ ] Validation manuelle avec 2 PC sur le même réseau
+
 ### Phase 5 — Reconnexion
 - [x] Reconnexion automatique implémentée (`lib/src/reconnect.dart`) : polling `flutter devices` toutes les 2 s pendant 5 min max, relance de session auto quand l'appareil revient (exit 4 si timeout)
 - [ ] Validation manuelle sur appareil physique (débrancher/rebrancher en session)

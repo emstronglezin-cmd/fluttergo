@@ -21,6 +21,9 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 - **Installation par QR code** — `fluttergo share` compile votre app et
   affiche un QR code : scannez-le sur le téléphone, elle s'installe.
   L'expérience « Expo Go », sans rien installer sur le téléphone 📲
+- **Mode équipe** — `fluttergo host` / `fluttergo join` : toute l'équipe
+  travaille en même temps sur LE même appareil, chaque modification de
+  chacun apparaît instantanément 👥
 
 ## Installation
 
@@ -86,6 +89,23 @@ fluttergo share
 
 > Astuce : `fluttergo share --no-build` réutilise le dernier APK compilé.
 > Le SDK Android est nécessaire sur le PC pour compiler (pas sur le téléphone).
+
+### Travail d'équipe sur un appareil partagé
+
+```bash
+# Sur le PC connecté à l'appareil partagé (le "host") :
+fluttergo host
+# → affiche une commande à partager, ex. :
+#   fluttergo join 192.168.1.5:51234 --token AbCdEf123456
+
+# Sur le PC de chaque coéquipier (même réseau) :
+fluttergo join 192.168.1.5:51234 --token AbCdEf123456          # logs live + reload à la demande
+fluttergo join 192.168.1.5:51234 --token AbCdEf123456 --watch  # + push auto de vos modifs lib/
+```
+
+Avec `--watch` : chaque coéquipier édite son propre code localement ;
+dès qu'il sauvegarde, ses fichiers sont poussés vers l'hôte et l'app se
+recharge sur l'appareil partagé. Tout le monde voit tout, en temps réel.
 
 ## Plateformes supportées
 

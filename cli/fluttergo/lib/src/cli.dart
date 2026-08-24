@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'commands/devices.dart';
 import 'commands/doctor.dart';
+import 'commands/join.dart';
 import 'commands/run.dart';
 import 'commands/share.dart';
 import 'commands/wifi.dart';
@@ -29,7 +30,7 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.5.0');
+        out.writeln('Flutter Go CLI 0.6.0');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();
@@ -41,6 +42,15 @@ class FlutterGoCli {
           allDevices: args.contains('--all'),
           deviceIdArg: rest.isEmpty ? null : rest.first,
         );
+      case 'host':
+        final rest = args.skip(1).where((a) => !a.startsWith('-')).toList();
+        return RunCommand(out, err).run(
+          allDevices: args.contains('--all'),
+          deviceIdArg: rest.isEmpty ? null : rest.first,
+          teamMode: true,
+        );
+      case 'join':
+        return JoinCommand(out, err).run(args.skip(1).toList());
       case 'wifi':
         final rest = args.skip(1).toList();
         return WifiCommand(out, err).run(rest);
@@ -77,6 +87,9 @@ Commands:
   share      Build a debug APK and show a QR code: scan it on your phone
              to download and install the app (Expo Go style)
              share [--no-build]    reuse the last built APK
+  host       Team mode: run on a shared device and let teammates join it
+  join       Join a team session: fluttergo join <ip>:<port> --token TOKEN
+             join <host> --token T --watch   auto-push your lib/ changes
   help       Show this help
 ''');
   }

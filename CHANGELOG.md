@@ -4,6 +4,23 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.6.0] - 2026-08-24
+
+### Ajouté
+- **Mode équipe** : toute l'équipe travaille en même temps sur LE même
+  appareil partagé.
+  - `fluttergo host` — lance la session sur l'appareil partagé et démarre
+    un serveur d'équipe LAN (token généré automatiquement).
+  - `fluttergo join <ip>:<port> --token T` — le coéquipier voit les logs
+    live de l'appareil, peut déclencher Hot Reload `[r]` / Restart `[R]`.
+  - `--watch` — chaque fichier `lib/**` modifié localement par un
+    coéquipier est **poussé vers l'hôte** qui écrit le fichier puis recharge
+    l'app : sa modif apparaît instantanément sur l'appareil partagé.
+  - Sécurité : token requis, seuls les fichiers sous `lib/` sont acceptés,
+    traversée de chemin (`../`) bloquée.
+- Sortie de session diffusée aux coéquipiers via SSE (reconnexion auto).
+- Tests : sanitization des chemins + génération de tokens — 27/27.
+
 ## [0.5.0] - 2026-08-24
 
 ### Ajouté

@@ -1,0 +1,50 @@
+import 'package:fluttergo/src/team.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('sanitizeLibPath', () {
+    test('accepts files under lib/', () {
+      expect(sanitizeLibPath('lib/main.dart'), isNotNull);
+      final p = sanitizeLibPath('lib/screens/home_screen.dart')!;
+      expect(p.contains('screens'), isTrue);
+      expect(p.endsWith('home_screen.dart'), isTrue);
+    });
+
+    test('normalizes backslashes', () {
+      final p = sanitizeLibPath('lib\\models\\user.dart');
+      expect(p, isNotNull);
+      // Forward slashes are gone; platform separator is used instead.
+      expect(p!.contains('/'), isFalse);
+      expect(p.endsWith('user.dart'), isTrue);
+    });
+
+    test('rejects paths outside lib/', () {
+      expect(sanitizeLibPath('android/build.gradle'), isNull);
+      expect(sanitizeLibPath('main.dart'), isNull);
+    });
+
+    test('rejects traversal attacks', () {
+      expect(sanitizeLibPath('lib/../../windows/system32/evil.dll'), isNull);
+      expect(sanitizeLibPath('lib/../secret.txt'), isNull);
+    });
+
+    test('rejects absolute paths and bare lib', () {
+      expect(sanitizeLibPath('/etc/passwd'), isNull);
+      expect(sanitizeLibPath('C:/windows/evil'), isNull);
+      expect(sanitizeLibPath('lib/'), isNull);
+    });
+  });
+
+  group('generateToken', () {
+    test('produces url-safe tokens of expected length', () {
+      final t = generateToken();
+      expect(t.length, 16);
+      expect(t.contains('='), isFalse);
+      expect(t, matches(RegExp(r'^[A-Za-z0-9_-]+$')));
+    });
+
+    test('tokens differ across calls', () {
+      expect(generateToken(), isNot(generateToken()));
+    });
+  });
+}

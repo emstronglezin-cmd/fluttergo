@@ -4,6 +4,8 @@ import 'dart:io';
 
 import '../device.dart';
 import '../reconnect.dart';
+import '../team.dart';
+import 'share.dart' show pickLanIp;
 
 /// Minimal client for the `flutter run --machine` daemon protocol.
 class FlutterDaemon {
@@ -106,8 +108,10 @@ List<int>? parseDeviceSelection(String input, int max) {
 class RunCommand {
   RunCommand(this.out, this.err);
 
-  final StringSink out;
-  final StringSink err;
+  StringSink out;
+  StringSink err;
+
+  TeamServer? _teamServer;
 
   static const reconnectTimeout = Duration(minutes: 5);
   static const _buildTimeout = Duration(minutes: 10);
@@ -122,6 +126,7 @@ class RunCommand {
   Future<int> run({
     String? deviceIdArg,
     bool allDevices = false,
+    bool teamMode = false,
   }) async {
     final projectDir = Directory.current.path;
     if (!File(joinPath2(projectDir, 'pubspec.yaml')).existsSync()) {
@@ -156,6 +161,11 @@ class RunCommand {
     _listenKeyboard();
     _startWatcher(joinPath2(projectDir, 'lib'));
 
+    if (teamMode) {
+      final ok = await _startTeamServer();
+      if (!ok) return 1;
+    }
+
     var hardFail = false;
     final monitors = <Future<void>>[];
     // Launch sequentially: each device waits until the previous build
@@ -171,7 +181,33 @@ class RunCommand {
 
     await Future.wait(monitors);
     _watcher?.cancel();
+    await _teamServer?.stop();
     return hardFail ? 1 : 0;
+  }
+
+  /// Starts the LAN team server and mirrors all session output to it.
+  Future<bool> _startTeamServer() async {
+    final server = TeamServer(
+      projectDir: Directory.current.path,
+      onReload: hotReload,
+      onRestart: hotRestart,
+    );
+    if (!await server.start()) {
+      err.writeln('Could not start the team server.');
+      return false;
+    }
+    _teamServer = server;
+    out = TeeSink(out, server.broadcast);
+    err = TeeSink(err, (line) => server.broadcast('[error] $line'));
+    final ip = await pickLanIp() ?? '<your-ip>';
+    out.writeln();
+    out.writeln('👥 TEAM MODE — share your device with the whole team');
+    out.writeln('Teammates run:');
+    out.writeln('  fluttergo join $ip:${server.port} --token ${server.token}');
+    out.writeln('They see live logs, push their lib/** changes and reload '
+        'this shared device.');
+    out.writeln();
+    return true;
   }
 
   /// Resolves which devices to target. Returns null after printing an
@@ -495,6 +531,7 @@ class RunCommand {
     for (final session in List.of(_active)) {
       await session.daemon?.stop();
     }
+    await _teamServer?.stop();
     exit(0);
   }
 }
