@@ -13,6 +13,8 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 - `fluttergo devices` — liste vos appareils connectés (mobiles, Chrome, Edge…)
 - `fluttergo run` — lance votre app avec **Hot Reload automatique**
   (watcher sur `lib/**/*.dart`, debounce intelligent) + Hot Restart à la demande
+- **Reconnexion automatique** — débranchez votre téléphone en plein session :
+  Flutter Go attend son retour et relance tout seul (Phase 5) 🔁
 
 ## Installation
 
@@ -68,7 +70,8 @@ aucune magie obscure, aucun fork du SDK. Le watcher surveille vos fichiers
 
 ## Feuille de route
 
-- [ ] Reconnexion automatique (débrancher/rebrancher sans relancer)
+- [x] Reconnexion automatique (débrancher/rebrancher sans relancer)
+- [ ] Installation depuis un QR code sans SDK Android (« vrai Expo Go »)
 - [ ] Pairing Wi-Fi sans câble
 - [ ] Multi-appareils simultanés
 - [ ] Logs enrichis (filtres, recherche)

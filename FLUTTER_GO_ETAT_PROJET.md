@@ -57,7 +57,8 @@ Brancher un téléphone Android (USB debugging activé) ou démarrer un émulate
 - [ ] ...
 
 ### Phase 5 — Reconnexion
-- [ ] ...
+- [x] Reconnexion automatique implémentée (`lib/src/reconnect.dart`) : polling `flutter devices` toutes les 2 s pendant 5 min max, relance de session auto quand l'appareil revient (exit 4 si timeout)
+- [ ] Validation manuelle sur appareil physique (débrancher/rebrancher en session)
 
 ### Phase 6 — Optimisation
 - [ ] ...
@@ -70,6 +71,7 @@ Brancher un téléphone Android (USB debugging activé) ou démarrer un émulate
 | PHASE-1-TASK-1 | CLI fluttergo : doctor / devices / run | dart analyze OK, tests OK |
 | PHASE-1-TASK-2 | Boucle Hot Reload validée sur Chrome | Confirmation utilisateur, session demo_app |
 | PHASE-2-TASK-0 | Configuration environnement Android | flutter doctor : Android toolchain ✓ (SDK 36.0.0) |
+| PHASE-5-TASK-1 | Reconnexion automatique (code + tests) | v0.2.0 — dart analyze OK, dart test 7/7 |
 
 ## Tâches en cours
 

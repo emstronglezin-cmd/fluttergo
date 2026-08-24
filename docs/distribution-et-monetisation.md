@@ -94,13 +94,15 @@ pas les hobbyistes.
   (Mac mini farm ou CI type Codemagic revendue) peut se facturer 15–30 €/mois.
 - Analytics de session, crash reports, partage de build par lien (style Expo EAS).
 
-### 2.4 Pricing suggéré
+### 2.4 Pricing suggéré (décision : 2 €/mois — projet complémentaire, pas de subsistance)
 | Plan | Prix | Contenu |
 |---|---|---|
-| Free | 0 € | Core (doctor/devices/run Android+Web) |
-| Pro | ~12 €/mois ou ~119 €/an | Pairing réseau, multi-devices, logs pro |
-| Team | ~10 €/dev/mois (min 5) | Pro + gestion licences + support |
-| Enterprise / Build Cloud | sur devis / 19 €/mois | Builds iOS cloud, SSO |
+| Free | 0 € | Core (doctor/devices/run Android+Web, reconnexion auto) |
+| Pro | **2 €/mois** (~19 €/an) | Pairing Wi-Fi, multi-devices, logs pro |
+| Team / Entreprise | sur devis | Déploiement interne, support dédié |
+
+> Note : à 2 €/mois il faut ~4 200 abonnés payants pour 100 k€/an.
+> Positionnement assumé : prix accessible maximum, volume de bonne volonté.
 
 ### 2.5 Choix de licence (impacte directement la monétisation)
 - **Open-source (MIT/Apache-2.0)** : max adoption, mais n'importe qui peut fork.

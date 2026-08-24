@@ -27,7 +27,7 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.1.0');
+        out.writeln('Flutter Go CLI 0.2.0');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();

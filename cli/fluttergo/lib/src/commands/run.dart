@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../device.dart';
+import '../reconnect.dart';
 
 /// Minimal client for the `flutter run --machine` daemon protocol.
 class FlutterDaemon {
@@ -84,11 +85,14 @@ class RunCommand {
   final StringSink out;
   final StringSink err;
 
+  static const reconnectTimeout = Duration(minutes: 5);
+
   FlutterDaemon? _daemon;
   String? appId;
   Timer? _watcher;
   DateTime _lastReload = DateTime.fromMillisecondsSinceEpoch(0);
   Set<String> _snapshot = {};
+  bool _keyboardBound = false;
 
   Future<int> run({String? deviceIdArg}) async {
     final projectDir = Directory.current.path;
@@ -141,20 +145,49 @@ class RunCommand {
       device = devices[index - 1];
     }
 
-    if (device.platform.contains('ios')) {
-      if (!Platform.isMacOS) {
-        err.writeln();
-        err.writeln('BLOCKED: "${device.name}" is an iOS device.');
-        err.writeln('Building/signing a Flutter app for iPhone requires '
-            'macOS with Xcode. This cannot be done from Windows.');
-        err.writeln('What works from Windows:');
-        err.writeln('  - iPhone detection (with iTunes installed): '
-            'fluttergo devices');
-        err.writeln('  - Android USB/Wi-Fi/emulator: fully supported');
-        return 3;
-      }
-      err.writeln('WARNING: iOS support is experimental in this version.');
+    if (device.platform.contains('ios') && !Platform.isMacOS) {
+      err.writeln();
+      err.writeln('BLOCKED: "${device.name}" is an iOS device.');
+      err.writeln('Building/signing a Flutter app for iPhone requires '
+          'macOS with Xcode. This cannot be done from Windows.');
+      err.writeln('What works from Windows:');
+      err.writeln('  - iPhone detection (with iTunes installed): '
+          'fluttergo devices');
+      err.writeln('  - Android USB/Wi-Fi/emulator: fully supported');
+      return 3;
     }
+
+    _listenKeyboard();
+
+    // Main loop: run a session; when it ends unexpectedly (device
+    // unplugged, adb restart, crash), enter reconnection mode and resume
+    // automatically once the same device comes back (Phase 5).
+    while (true) {
+      final code = await _runSession(projectDir, device);
+      if (code != 0) return code;
+
+      final back = await Reconnection.waitForDevice(
+        device.id,
+        deviceName: device.name,
+        out: out,
+        timeout: reconnectTimeout,
+      );
+      if (back == null) {
+        err.writeln();
+        err.writeln('Device "${device.name}" did not come back within '
+            '${reconnectTimeout.inMinutes} minutes. Session closed.');
+        return 4;
+      }
+      device = back;
+      out.writeln('Restarting development session...');
+      out.writeln();
+    }
+  }
+
+  /// Runs one daemon session until the daemon exits or its event stream
+  /// closes. Returns a non-zero code only for hard startup failures.
+  Future<int> _runSession(String projectDir, DeviceInfo device) async {
+    appId = null;
 
     out.writeln();
     out.writeln('✓ Device connected: ${device.name}');
@@ -168,16 +201,31 @@ class RunCommand {
       return 1;
     }
 
-    _daemon!.events.listen(_handleEvent);
+    final sessionDone = Completer<void>();
+    late final StreamSubscription<Map<String, dynamic>> sub;
+    sub = _daemon!.events.listen(
+      (event) {
+        _handleEvent(event);
+        if (event['event'] == 'daemon.exit' && !sessionDone.isCompleted) {
+          sessionDone.complete();
+        }
+      },
+      onDone: () {
+        if (!sessionDone.isCompleted) sessionDone.complete();
+      },
+      onError: (_) {
+        if (!sessionDone.isCompleted) sessionDone.complete();
+      },
+    );
 
     _startWatcher(joinPath2(projectDir, 'lib'));
-    _listenKeyboard();
 
-    return await _daemon!.events
-        .where((e) => e['event'] == 'daemon.exit')
-        .map((_) => 0)
-        .first
-        .catchError((Object _) => 0);
+    await sessionDone.future;
+    await sub.cancel();
+    _watcher?.cancel();
+    await _daemon?.stop();
+    _daemon = null;
+    return 0;
   }
 
   bool _isFlutterProject(String dir) {
@@ -199,7 +247,7 @@ class RunCommand {
         out.writeln('✓ Application running');
         out.writeln();
         out.writeln('[r] Hot Reload   [R] Hot Restart   [q] Quit');
-        out.writeln('Watching files...');
+        out.writeln('Watching files... (auto-reconnect enabled)');
         out.writeln();
       case 'app.log':
         out.writeln(params['log']);
@@ -229,7 +277,9 @@ class RunCommand {
 
   void _startWatcher(String dir) {
     _snapshot = _scanDartFiles(dir);
+    _watcher?.cancel();
     _watcher = Timer.periodic(const Duration(milliseconds: 800), (_) async {
+      if (_daemon == null) return;
       final current = _scanDartFiles(dir);
       final changed = !const SetEquality().equals(current, _snapshot);
       if (!changed) return;
@@ -256,6 +306,8 @@ class RunCommand {
   }
 
   void _listenKeyboard() {
+    if (_keyboardBound) return;
+    _keyboardBound = true;
     try {
       stdin.echoMode = false;
       stdin.lineMode = false;
@@ -325,5 +377,3 @@ class SetEquality {
   bool equals(Set<String> a, Set<String> b) =>
       a.length == b.length && a.containsAll(b);
 }
-
-
