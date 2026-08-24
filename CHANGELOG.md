@@ -4,6 +4,25 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.5.0] - 2026-08-24
+
+### Ajouté
+- **Multi-appareils simultanés** : `fluttergo run` peut désormais piloter
+  plusieurs appareils à la fois — `flutter run --machine` ne le permet pas.
+  - `fluttergo run --all` : cible tous les appareils utilisables
+  - Sélection interactive : `1` ou `1,2,3`
+  - Un seul appareil détecté → sélection automatique sans question
+  - Les Hot Reload / Hot Restart sont diffusés sur **tous** les appareils
+  - Reconnexion automatique **par appareil** : si un téléphone se déconnecte,
+    les autres continuent ; il réintègre la session quand il revient
+  - Lancement séquentiel : chaque build attend la fin du précédent (verrous
+    Gradle), puis les sessions tournent en parallèle
+
+### Modifié
+- Refonte de `run.dart` : sessions (`DeviceSession`) indépendantes par
+  appareil avec superviseur (`_monitorLoop`) chacune.
+- Tests : parseur de sélection multi-appareils — 20/20 tests passants.
+
 ## [0.4.0] - 2026-08-24
 
 ### Ajouté

@@ -79,6 +79,30 @@ class FlutterDaemon {
   }
 }
 
+/// One live daemon session on one device.
+class DeviceSession {
+  DeviceSession(this.device);
+
+  DeviceInfo device;
+  FlutterDaemon? daemon;
+  String? appId;
+  final done = Completer<void>();
+}
+
+/// Parses a comma-separated device selection like "1,3" into valid
+/// zero-based indices. Empty input returns null (caller decides default).
+List<int>? parseDeviceSelection(String input, int max) {
+  final trimmed = input.trim();
+  if (trimmed.isEmpty) return null;
+  final indices = <int>[];
+  for (final part in trimmed.split(',')) {
+    final n = int.tryParse(part.trim()) ?? 0;
+    if (n < 1 || n > max) return const [];
+    indices.add(n - 1);
+  }
+  return indices;
+}
+
 class RunCommand {
   RunCommand(this.out, this.err);
 
@@ -86,15 +110,19 @@ class RunCommand {
   final StringSink err;
 
   static const reconnectTimeout = Duration(minutes: 5);
+  static const _buildTimeout = Duration(minutes: 10);
 
-  FlutterDaemon? _daemon;
-  String? appId;
+  final List<DeviceSession> _active = [];
+  bool _quitting = false;
+  bool _keyboardBound = false;
   Timer? _watcher;
   DateTime _lastReload = DateTime.fromMillisecondsSinceEpoch(0);
   Set<String> _snapshot = {};
-  bool _keyboardBound = false;
 
-  Future<int> run({String? deviceIdArg}) async {
+  Future<int> run({
+    String? deviceIdArg,
+    bool allDevices = false,
+  }) async {
     final projectDir = Directory.current.path;
     if (!File(joinPath2(projectDir, 'pubspec.yaml')).existsSync()) {
       err.writeln('No pubspec.yaml found. Run inside a Flutter project.');
@@ -122,110 +150,195 @@ class RunCommand {
       return 1;
     }
 
-    DeviceInfo device;
-    if (deviceIdArg != null) {
-      final match = devices.where((d) => d.id == deviceIdArg);
-      if (match.isEmpty) {
-        err.writeln('Device "$deviceIdArg" not found.');
-        return 1;
-      }
-      device = match.first;
-    } else {
-      for (var i = 0; i < devices.length; i++) {
-        final tag = devices[i].emulator ? ' (emulator)' : '';
-        out.writeln('${i + 1}. ${devices[i].name}$tag');
-      }
-      out.write('Select device: ');
-      final choice = stdin.readLineSync();
-      final index = int.tryParse(choice ?? '') ?? 0;
-      if (index < 1 || index > devices.length) {
-        err.writeln('Invalid selection.');
-        return 1;
-      }
-      device = devices[index - 1];
-    }
-
-    if (device.platform.contains('ios') && !Platform.isMacOS) {
-      err.writeln();
-      err.writeln('BLOCKED: "${device.name}" is an iOS device.');
-      err.writeln('Building/signing a Flutter app for iPhone requires '
-          'macOS with Xcode. This cannot be done from Windows.');
-      err.writeln('What works from Windows:');
-      err.writeln('  - iPhone detection (with iTunes installed): '
-          'fluttergo devices');
-      err.writeln('  - Android USB/Wi-Fi/emulator: fully supported');
-      return 3;
-    }
+    var targets = await _selectTargets(devices, deviceIdArg, allDevices);
+    if (targets == null) return 1; // selection error (already reported)
 
     _listenKeyboard();
+    _startWatcher(joinPath2(projectDir, 'lib'));
 
-    // Main loop: run a session; when it ends unexpectedly (device
-    // unplugged, adb restart, crash), enter reconnection mode and resume
-    // automatically once the same device comes back (Phase 5).
-    while (true) {
-      final code = await _runSession(projectDir, device);
-      if (code != 0) return code;
-
-      final back = await Reconnection.waitForDevice(
-        device.id,
-        deviceName: device.name,
-        out: out,
-        timeout: reconnectTimeout,
-      );
-      if (back == null) {
-        err.writeln();
-        err.writeln('Device "${device.name}" did not come back within '
-            '${reconnectTimeout.inMinutes} minutes. Session closed.');
-        return 4;
+    var hardFail = false;
+    final monitors = <Future<void>>[];
+    // Launch sequentially: each device waits until the previous build
+    // finished so Gradle locks never collide.
+    for (final device in targets) {
+      final session = await _launch(projectDir, device);
+      if (session == null) {
+        hardFail = true;
+        break;
       }
-      device = back;
-      out.writeln('Restarting development session...');
-      out.writeln();
+      monitors.add(_monitorLoop(projectDir, session));
     }
+
+    await Future.wait(monitors);
+    _watcher?.cancel();
+    return hardFail ? 1 : 0;
   }
 
-  /// Runs one daemon session until the daemon exits or its event stream
-  /// closes. Returns a non-zero code only for hard startup failures.
-  Future<int> _runSession(String projectDir, DeviceInfo device) async {
-    appId = null;
+  /// Resolves which devices to target. Returns null after printing an
+  /// error for invalid selections.
+  Future<List<DeviceInfo>?> _selectTargets(
+    List<DeviceInfo> devices,
+    String? deviceIdArg,
+    bool allDevices,
+  ) async {
+    bool blockedHere(DeviceInfo d) =>
+        d.platform.contains('ios') && !Platform.isMacOS;
+
+    if (deviceIdArg != null) {
+      final match = devices.where((d) => d.id == deviceIdArg).toList();
+      if (match.isEmpty) {
+        err.writeln('Device "$deviceIdArg" not found.');
+        return null;
+      }
+      if (blockedHere(match.first)) {
+        _printIosBlocked(match.first);
+        return null;
+      }
+      return match;
+    }
+
+    if (!allDevices && devices.length == 1) {
+      final only = devices.first;
+      if (blockedHere(only)) {
+        _printIosBlocked(only);
+        return null;
+      }
+      return [only];
+    }
+
+    for (var i = 0; i < devices.length; i++) {
+      final tag = devices[i].emulator ? ' (emulator)' : '';
+      final note = blockedHere(devices[i])
+          ? ' — iOS on Windows: skipped'
+          : '';
+      out.writeln('${i + 1}. ${devices[i].name}$tag$note');
+    }
+
+    if (allDevices) {
+      return devices.where((d) => !blockedHere(d)).toList();
+    }
+
+    out.write('Select device(s) (e.g. 1 or 1,2, empty = all usable): ');
+    final choice = stdin.readLineSync() ?? '';
+    final parsed = parseDeviceSelection(choice, devices.length);
+    if (parsed != null && parsed.isEmpty) {
+      err.writeln('Invalid selection.');
+      return null;
+    }
+    final indices =
+        parsed ?? List<int>.generate(devices.length, (i) => i);
+    final targets = <DeviceInfo>[];
+    for (final i in indices) {
+      if (blockedHere(devices[i])) {
+        out.writeln('Skipped "${devices[i].name}" (iOS build requires '
+            'macOS).');
+        continue;
+      }
+      targets.add(devices[i]);
+    }
+    if (targets.isEmpty) {
+      err.writeln('No usable device selected.');
+      return null;
+    }
+    return targets;
+  }
+
+  void _printIosBlocked(DeviceInfo device) {
+    err.writeln();
+    err.writeln('BLOCKED: "${device.name}" is an iOS device.');
+    err.writeln('Building/signing a Flutter app for iPhone requires '
+        'macOS with Xcode. This cannot be done from Windows.');
+    err.writeln('What works from Windows:');
+    err.writeln('  - iPhone detection (with iTunes installed): '
+        'fluttergo devices');
+    err.writeln('  - Android USB/Wi-Fi/emulator: fully supported');
+  }
+
+  /// Starts a daemon session for [device] and waits until the app is up
+  /// (so heavy builds never overlap between devices).
+  /// Returns null on startup failure.
+  Future<DeviceSession?> _launch(String projectDir, DeviceInfo device) async {
+    if (_quitting) return null;
 
     out.writeln();
     out.writeln('✓ Device connected: ${device.name}');
     out.writeln('Starting development session...');
     out.writeln();
 
+    final session = DeviceSession(device);
     try {
-      _daemon = await FlutterDaemon.start(device.id, projectDir);
+      session.daemon = await FlutterDaemon.start(device.id, projectDir);
     } on ProcessException catch (e) {
       err.writeln('Failed to start flutter run: ${e.message}');
-      return 1;
+      return null;
     }
 
-    final sessionDone = Completer<void>();
-    late final StreamSubscription<Map<String, dynamic>> sub;
-    sub = _daemon!.events.listen(
+    final started = Completer<void>();
+    session.daemon!.events.listen(
       (event) {
-        _handleEvent(event);
-        if (event['event'] == 'daemon.exit' && !sessionDone.isCompleted) {
-          sessionDone.complete();
+        _handleEvent(event, session);
+        final name = event['event'];
+        if (name == 'app.started' && !started.isCompleted) {
+          started.complete();
+        }
+        if (name == 'daemon.exit' && !session.done.isCompleted) {
+          session.done.complete();
         }
       },
       onDone: () {
-        if (!sessionDone.isCompleted) sessionDone.complete();
+        if (!started.isCompleted) started.complete();
+        if (!session.done.isCompleted) session.done.complete();
       },
       onError: (_) {
-        if (!sessionDone.isCompleted) sessionDone.complete();
+        if (!started.isCompleted) started.complete();
+        if (!session.done.isCompleted) session.done.complete();
       },
     );
 
-    _startWatcher(joinPath2(projectDir, 'lib'));
+    _active.add(session);
 
-    await sessionDone.future;
-    await sub.cancel();
-    _watcher?.cancel();
-    await _daemon?.stop();
-    _daemon = null;
-    return 0;
+    // Wait for the initial build to finish before launching the next
+    // device (Gradle does not support concurrent builds).
+    try {
+      await started.future.timeout(_buildTimeout, onTimeout: () {
+        err.writeln('Warning: "${device.name}" took very long to start.');
+      });
+    } catch (_) {}
+
+    return session;
+  }
+
+  /// Watches one session; when it ends unexpectedly, reconnects that
+  /// device and resumes its session. Other devices are unaffected.
+  Future<void> _monitorLoop(String projectDir, DeviceSession first) async {
+    var current = first;
+    while (!_quitting) {
+      await current.done.future;
+      _active.remove(current);
+      if (_quitting) return;
+
+      final back = await Reconnection.waitForDevice(
+        current.device.id,
+        deviceName: current.device.name,
+        out: out,
+        timeout: reconnectTimeout,
+      );
+      if (_quitting) return;
+      if (back == null) {
+        err.writeln();
+        err.writeln('Device "${current.device.name}" did not come back '
+            'within ${reconnectTimeout.inMinutes} minutes. '
+            'Dropped from session.');
+        return;
+      }
+      current.device = back;
+      final relaunched = await _launch(projectDir, back);
+      if (relaunched == null) {
+        err.writeln('Could not relaunch "${back.name}". Dropped.');
+        return;
+      }
+      current = relaunched;
+    }
   }
 
   bool _isFlutterProject(String dir) {
@@ -235,38 +348,38 @@ class RunCommand {
     return content.contains(RegExp(r'^\s*flutter:', multiLine: true));
   }
 
-  void _handleEvent(Map<String, dynamic> event) {
+  void _handleEvent(Map<String, dynamic> event, DeviceSession session) {
     final name = event['event'] as String?;
     final params = (event['params'] as Map<String, dynamic>?) ?? const {};
     switch (name) {
       case 'app.start':
-        appId = params['appId'] as String?;
-        out.writeln('✓ Development session started (appId: $appId)');
+        session.appId = params['appId'] as String?;
+        out.writeln('✓ "${session.device.name}" session started '
+            '(appId: ${session.appId})');
       case 'app.started':
-        appId = params['appId'] as String? ?? appId;
-        out.writeln('✓ Application running');
-        out.writeln();
-        out.writeln('[r] Hot Reload   [R] Hot Restart   [q] Quit');
-        out.writeln('Watching files... (auto-reconnect enabled)');
-        out.writeln();
+        session.appId = params['appId'] as String? ?? session.appId;
+        out.writeln('✓ Application running on "${session.device.name}"');
+        out.writeln('[r] Hot Reload   [R] Hot Restart   [q] Quit   '
+            '(applies to ALL devices)');
       case 'app.log':
-        out.writeln(params['log']);
+        out.writeln('[${session.device.name}] ${params['log']}');
       case 'app.progress':
         final msg = params['message'] as String?;
         if (msg != null && msg.isNotEmpty) out.writeln('… $msg');
-      case 'app.reloadRecommended' when appId != null:
-        // Handled by the watcher; nothing to do here.
+      case 'app.reloadRecommended':
         break;
       case 'app.hotReload':
         final ok = (params['details']
                 as Map<String, dynamic>?)?['loadedLibraryCount'] ??
             '?';
         final ms = (params['ms'] as num?)?.toStringAsFixed(0) ?? '?';
-        out.writeln('⚡ Hot Reload ✓ updated libraries: $ok (${ms} ms)');
+        out.writeln('⚡ Hot Reload ✓ "${session.device.name}" '
+            '(libraries: $ok, ${ms} ms)');
       case 'app.hotRestart':
-        out.writeln('🔥 Hot Restart done (${params['ms']} ms)');
+        out.writeln('🔥 Hot Restart ✓ "${session.device.name}" '
+            '(${params['ms']} ms)');
       case 'app.stop':
-        out.writeln('Application stopped.');
+        out.writeln('Application stopped on "${session.device.name}".');
       case 'daemon.log':
         final log = params['log'];
         if (log is Map<String, dynamic> && log['level'] == 'error') {
@@ -279,7 +392,7 @@ class RunCommand {
     _snapshot = _scanDartFiles(dir);
     _watcher?.cancel();
     _watcher = Timer.periodic(const Duration(milliseconds: 800), (_) async {
-      if (_daemon == null) return;
+      if (_active.isEmpty || _quitting) return;
       final current = _scanDartFiles(dir);
       final changed = !const SetEquality().equals(current, _snapshot);
       if (!changed) return;
@@ -312,7 +425,7 @@ class RunCommand {
       stdin.echoMode = false;
       stdin.lineMode = false;
     } on StdinException {
-      // Piped or redirected stdin: read line-based commands instead.
+      // Piped or redirected stdin.
     }
     stdin.listen((data) {
       for (final byte in data) {
@@ -331,40 +444,57 @@ class RunCommand {
   }
 
   Future<void> hotReload() async {
-    if (_daemon == null || appId == null) return;
     final stopwatch = Stopwatch()..start();
-    try {
-      await _daemon!.call('app.restart', {
-        'appId': appId,
-        'fullRestart': false,
-      }).timeout(const Duration(seconds: 30));
+    var any = false;
+    for (final session in List.of(_active)) {
+      if (session.appId == null || session.daemon == null) continue;
+      any = true;
+      try {
+        await session.daemon!.call('app.restart', {
+          'appId': session.appId,
+          'fullRestart': false,
+        }).timeout(const Duration(seconds: 30));
+      } on TimeoutException {
+        err.writeln('Hot Reload timed out on "${session.device.name}".');
+      } catch (e) {
+        err.writeln('Hot Reload failed on "${session.device.name}": $e');
+      }
+    }
+    if (any) {
       stopwatch.stop();
-      out.writeln('⚡ Hot Reload ✓ updated in ${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2)}s');
-    } on TimeoutException {
-      err.writeln('Hot Reload timed out.');
-    } catch (e) {
-      err.writeln('Hot Reload failed: $e');
+      out.writeln('⚡ Hot Reload ✓ all devices '
+              '(${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2)}s)');
     }
   }
 
   Future<void> hotRestart() async {
-    if (_daemon == null || appId == null) return;
     final stopwatch = Stopwatch()..start();
-    try {
-      await _daemon!.call('app.restart', {'appId': appId})
-          .timeout(const Duration(seconds: 90));
+    var any = false;
+    for (final session in List.of(_active)) {
+      if (session.appId == null || session.daemon == null) continue;
+      any = true;
+      try {
+        await session.daemon!.call('app.restart', {'appId': session.appId})
+            .timeout(const Duration(seconds: 90));
+      } catch (e) {
+        err.writeln('Hot Restart failed on "${session.device.name}": $e');
+      }
+    }
+    if (any) {
       stopwatch.stop();
-      out.writeln('🔥 Hot Restart ✓ completed in ${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2)}s');
-    } catch (e) {
-      err.writeln('Hot Restart failed: $e');
+      out.writeln('🔥 Hot Restart ✓ all devices '
+              '(${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(2)}s)');
     }
   }
 
   Future<void> quit() async {
     out.writeln();
-    out.writeln('Stopping session...');
+    out.writeln('Stopping all sessions...');
+    _quitting = true;
     _watcher?.cancel();
-    await _daemon?.stop();
+    for (final session in List.of(_active)) {
+      await session.daemon?.stop();
+    }
     exit(0);
   }
 }

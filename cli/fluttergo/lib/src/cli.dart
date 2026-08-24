@@ -29,14 +29,18 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.4.0');
+        out.writeln('Flutter Go CLI 0.5.0');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();
       case 'devices':
         return DevicesCommand(out, err).run();
       case 'run':
-        return RunCommand(out, err).run();
+        final rest = args.skip(1).where((a) => !a.startsWith('-')).toList();
+        return RunCommand(out, err).run(
+          allDevices: args.contains('--all'),
+          deviceIdArg: rest.isEmpty ? null : rest.first,
+        );
       case 'wifi':
         final rest = args.skip(1).toList();
         return WifiCommand(out, err).run(rest);
@@ -60,7 +64,10 @@ Usage: fluttergo <command>
 Commands:
   doctor     Check the development environment (Flutter, Dart, Android SDK, ADB, Java)
   devices    List connected devices and emulators
-  run        Run a Flutter project on a device with Hot Reload
+  run        Run a Flutter project on one or more devices with Hot Reload
+             run [--all]           target every usable device at once
+             run <deviceId>        target a specific device
+             (interactive: pick "1" or "1,2" for multi-device)
   wifi       Wireless connection to a phone, no cable needed
              wifi                  first-time setup from USB (tcpip mode)
              wifi connect <ip>     connect to a phone on the same network
