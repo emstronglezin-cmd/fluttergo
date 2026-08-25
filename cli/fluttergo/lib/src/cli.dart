@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'commands/attach.dart';
 import 'commands/devices.dart';
 import 'commands/doctor.dart';
 import 'commands/join.dart';
@@ -30,7 +31,7 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.6.0');
+        out.writeln('Flutter Go CLI 0.7.0');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();
@@ -51,6 +52,11 @@ class FlutterGoCli {
         );
       case 'join':
         return JoinCommand(out, err).run(args.skip(1).toList());
+      case 'attach':
+        final rest = args.skip(1).where((a) => !a.startsWith('-')).toList();
+        return AttachCommand(out, err).run(
+          deviceIdArg: rest.isEmpty ? null : rest.first,
+        );
       case 'wifi':
         final rest = args.skip(1).toList();
         return WifiCommand(out, err).run(rest);
@@ -90,6 +96,10 @@ Commands:
   host       Team mode: run on a shared device and let teammates join it
   join       Join a team session: fluttergo join <ip>:<port> --token TOKEN
              join <host> --token T --watch   auto-push your lib/ changes
+  attach     Connect to an app ALREADY RUNNING on a device (no build).
+             The daily Windows -> iPhone loop after a one-time macOS
+             install: attach            auto-discover on the network
+             attach <deviceId>    target a specific device
   help       Show this help
 ''');
   }

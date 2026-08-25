@@ -4,6 +4,35 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.7.0] - 2026-08-25
+
+### Ajouté
+- Commande **`fluttergo attach`** — la boucle quotidienne **Windows → iPhone**
+  après une installation initiale faite sur macOS :
+  - Se connecte à une application **déjà installée et lancée** sur
+    l'appareil (aucun build, aucune signature : pas besoin de Mac).
+  - Découverte automatique de l'app sur le réseau local (`flutter attach
+    --machine`, mDNS) ou ciblage explicite via `fluttergo attach <deviceId>`.
+  - Hot Reload `[r]` / Hot Restart `[R]` / watcher `lib/**` auto-reload,
+    comme `run`.
+  - Reconnexion automatique en boucle : si l'app ou le réseau tombe, la CLI
+    réessaie dès que possible.
+  - Garde-fou levé pour l'attach : contrairement au build, la connexion à
+    une app existante fonctionne depuis n'importe quel OS.
+
+### Modifié
+- `FlutterDaemon` : méthode générique `spawn()` + fabrique `attach()`
+  avec relais optionnel de stderr (messages d'erreur Flutter visibles).
+
+### Notes
+- Le **build/signature iOS reste impossible hors macOS** (contrainte
+  Apple) ; l'install initiale d'un projet se fait donc depuis un Mac
+  (`flutter run -d <iphone>`), puis le quotidien se fait depuis Windows.
+- Compte Apple gratuit : app valable 7 jours ; compte payant (99 $/an) :
+  365 jours. Toute modification native (plugins, permissions) exige un
+  nouveau build → retour Mac ponctuel.
+- Tests : arguments d'attach + parseur d'URI VM Service — 33/33 passants.
+
 ## [0.6.0] - 2026-08-24
 
 ### Ajouté

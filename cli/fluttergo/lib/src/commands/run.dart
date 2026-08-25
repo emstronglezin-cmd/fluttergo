@@ -20,14 +20,50 @@ class FlutterDaemon {
 
   static Future<FlutterDaemon> start(
     String deviceId,
-    String workingDirectory,
-  ) async {
+    String workingDirectory, {
+    void Function(String line)? onStderr,
+  }) =>
+      FlutterDaemon.spawn(
+        ['run', '--machine', '-d', deviceId],
+        workingDirectory,
+        onStderr: onStderr,
+      );
+
+  /// Attaches to an application already running on [deviceId]. When
+  /// [deviceId] is null the app is discovered on the local network
+  /// (mDNS) — no build is performed, so this works from any OS.
+  static Future<FlutterDaemon> attach(
+    String? deviceId,
+    String workingDirectory, {
+    void Function(String line)? onStderr,
+  }) =>
+      FlutterDaemon.spawn(
+        [
+          'attach',
+          '--machine',
+          if (deviceId != null && deviceId.isNotEmpty) ...['-d', deviceId],
+        ],
+        workingDirectory,
+        onStderr: onStderr,
+      );
+
+  static Future<FlutterDaemon> spawn(
+    List<String> arguments,
+    String workingDirectory, {
+    void Function(String line)? onStderr,
+  }) async {
     final process = await Process.start(
       'flutter',
-      ['run', '--machine', '-d', deviceId],
+      arguments,
       workingDirectory: workingDirectory,
       runInShell: true,
     );
+    if (onStderr != null) {
+      process.stderr
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(onStderr);
+    }
     final daemon = FlutterDaemon(process);
     unawaited(daemon._listen());
     return daemon;

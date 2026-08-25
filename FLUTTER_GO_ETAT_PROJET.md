@@ -2,27 +2,36 @@
 
 ## Dernière mise à jour
 
-- Date : 2026-08-23
-- Session : 1
-- Phase : Phase 2 — Android (prêt) / iOS préparé
+- Date : 2026-08-25
+- Session : 2
+- Phase : Phase 3 — iOS (attach v0.7.0 prêt, validation Mac en attente)
 - Statut global : IN_PROGRESS
 
 ## Tâche actuelle
 
 ### ID
-PHASE-2-TASK-1
+PHASE-3-TASK-2
 
 ### Statut
 IN_PROGRESS
 
 ### Objectif
-Valider `fluttergo run` + Hot Reload sur un appareil Android réel ou un émulateur, avec mesure du temps de reload (< 3 s visé).
+Valider la boucle **Windows → iPhone** : installation initiale depuis macOS
+(quelques heures de Mac disponibles), puis Hot Reload quotidien depuis
+Windows via `fluttergo attach` (v0.7.0).
 
 ### Dernière action réalisée
-Boucle Chrome validée par l'utilisateur (« ça a parfaitement marché sur Chrome »). Environnement Android configuré et vérifié : SDK trouvé dans `C:\Android\sdk` (SDK 36.0.0, licences acceptées, ADB 1.0.41), `flutter config --android-sdk` appliqué, `ANDROID_HOME` défini (utilisateur). CLI enrichi : doctor affiche ADB + Android SDK + état iOS ; `run` bloque proprement un appareil iOS depuis Windows (exit code 3).
+Implémentation de `fluttergo attach` (v0.7.0) : connexion à une app déjà
+installée/lancée sur l'appareil via `flutter attach --machine`, découverte
+réseau auto ou `-d <id>`, Hot Reload/Restart + watcher lib/**, reconnexion
+en boucle. `FlutterDaemon` étendu (spawn générique + relais stderr).
+dart analyze OK, dart test 33/33, binaire recompilé.
 
 ### Prochaine action exacte
-Brancher un téléphone Android (USB debugging activé) ou démarrer un émulateur, puis lancer `fluttergo run` dans le projet démo et mesurer le Hot Reload.
+Sur le Mac : Xcode + Apple ID + Developer Mode iPhone, cloner le repo,
+`flutter run -d <iphone>` sur le projet démo (signature), noter le comportement.
+De retour sur Windows : lancer l'app sur l'iPhone, puis `fluttergo attach`
+sur le même Wi-Fi et mesurer le Hot Reload (< 3 s visé).
 
 ## Progression
 
@@ -50,8 +59,9 @@ Brancher un téléphone Android (USB debugging activé) ou démarrer un émulate
 
 ### Phase 3 — iOS
 - [x] Prérequis documentés et vérifiés : build iPhone IMPOSSIBLE depuis Windows (macOS + Xcode requis) — garde-fou implémenté dans `run` et `doctor`
-- [ ] iPhone détecté (nécessite iTunes installé pour la détection USB)
-- [ ] Le reste nécessite une machine macOS
+- [x] `fluttergo attach` implémenté (v0.7.0) : Hot Reload depuis Windows sur une app déjà installée (install initiale depuis macOS uniquement)
+- [ ] Session Mac : build/signature du projet démo installé sur l'iPhone (compte Apple ID)
+- [ ] Validation Windows → iPhone : app lancée sur l'iPhone, `fluttergo attach` sur le même Wi-Fi, Hot Reload < 3 s
 
 ### Phase 4 — Réseau / Pairing
 - [x] `fluttergo wifi` implémenté (v0.3.0) : bascule USB→tcpip auto, connect/pair/disconnect/status, appairage Android 11+ sans câble
@@ -88,13 +98,14 @@ Brancher un téléphone Android (USB debugging activé) ou démarrer un émulate
 
 | ID | Tâche | Statut | Prochaine action |
 |---|---|---|---|
-| PHASE-2-TASK-1 | Hot Reload sur Android | IN_PROGRESS | Brancher appareil ou lancer émulateur |
+| PHASE-3-TASK-2 | Boucle Windows → iPhone via attach | IN_PROGRESS | Session Mac : installer l'app démo signée sur l'iPhone |
 
 ## Tâches bloquées
 
 | ID | Blocage | Cause | Solution envisagée |
 |---|---|---|---|
-| PHASE-3-TASK-* | Tout le pipeline iOS build/sign | Windows ne peut pas compiler/signer pour iOS (Xcode/macOS requis) | Utiliser une machine macOS ; en attendant seule la détection iPhone est possible (iTunes) |
+| PHASE-3-TASK-* | Build/sign iOS depuis Windows | Apple exige Xcode/macOS pour compiler et signer | Install initiale depuis le Mac (quelques heures dispo), ensuite quotidien 100 % Windows via `fluttergo attach` (compte gratuit : re-sign tous les 7 jours ; payant : 1×/an) |
+| PHASE-3-TASK-2 | Validation réelle iPhone ↔ Windows | Aucun iPhone/Apple ID configuré pour l'instant | Session Mac prévue ; puis test `fluttergo attach` sur le même Wi-Fi |
 | PHASE-2-TASK-1 | Test sur appareil physique | Aucun téléphone branché (adb devices : 0 device) | Brancher un appareil avec USB debugging, ou installer un émulateur |
 
 ## Tests réalisés

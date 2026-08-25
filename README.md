@@ -24,6 +24,9 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 - **Mode équipe** — `fluttergo host` / `fluttergo join` : toute l'équipe
   travaille en même temps sur LE même appareil, chaque modification de
   chacun apparaît instantanément 👥
+- **Mode attach (iPhone sans Mac au quotidien)** — `fluttergo attach` se
+  connecte à une app déjà installée sur l'appareil (une seule fois depuis
+  macOS) et pilote Hot Reload directement depuis Windows, par Wi-Fi 📡
 
 ## Installation
 
@@ -107,20 +110,41 @@ Avec `--watch` : chaque coéquipier édite son propre code localement ;
 dès qu'il sauvegarde, ses fichiers sont poussés vers l'hôte et l'app se
 recharge sur l'appareil partagé. Tout le monde voit tout, en temps réel.
 
+### iPhone : un Mac une fois, Windows tous les jours
+
+Le build/signature iOS exige macOS (contrainte Apple). Mais ensuite,
+**plus besoin du Mac** :
+
+```bash
+# 1. Sur le Mac (une seule fois par projet) :
+flutter run -d <iphone>        # installe l'app debug signée sur l'iPhone
+
+# 2. De retour sur Windows, tous les jours :
+cd mon_projet_flutter
+fluttergo attach               # découvre l'app sur le réseau et s'y connecte
+```
+
+L'app tourne, vous modifiez `lib/` → Hot Reload instantané sur l'iPhone,
+directement depuis Windows. Limites : toute modification native (plugins,
+permissions) exige un nouveau build → retour Mac ; avec un compte Apple
+gratuit l'app expire au bout de 7 jours (365 jours avec le compte payant).
+
 ## Plateformes supportées
 
 | Plateforme | Statut |
 |---|---|
 | Web (Chrome/Edge) | ✅ Validé |
 | Android (USB / émulateur) | ✅ Supporté |
-| iOS (depuis Windows) | ⚠️ Détection seule — le build/signature exige macOS (contrainte Apple) |
+| iOS — Hot Reload depuis Windows | ✅ `fluttergo attach` (après install initiale depuis macOS) |
+| iOS — build/signature | ⚠️ Exige macOS + Xcode (contrainte Apple), une fois par projet |
 | macOS / Linux | ✅ La CLI fonctionne (Dart pur) |
 
 ## Comment ça marche ?
 
-Flutter Go pilote le daemon officiel de Flutter (`flutter run --machine`) :
-aucune magie obscure, aucun fork du SDK. Le watcher surveille vos fichiers
-`.dart`, envoie les commandes `app.restart` au daemon et affiche les logs.
+Flutter Go pilote le daemon officiel de Flutter (`flutter run --machine`
+et `flutter attach --machine`) : aucune magie obscure, aucun fork du SDK.
+Le watcher surveille vos fichiers `.dart`, envoie les commandes
+`app.restart` au daemon et affiche les logs.
 
 ## Feuille de route
 
@@ -128,6 +152,8 @@ aucune magie obscure, aucun fork du SDK. Le watcher surveille vos fichiers
 - [x] Pairing Wi-Fi sans câble (`fluttergo wifi`)
 - [x] Installation depuis un QR code (`fluttergo share`)
 - [x] Multi-appareils simultanés (`fluttergo run --all`)
+- [x] Mode attach iPhone depuis Windows (`fluttergo attach`)
+- [ ] Validation réelle de la boucle iPhone ↔ Windows sur matériel Apple
 - [ ] Hot Reload sans fil sur l'APK partagé (rechargement à distance)
 - [ ] Logs enrichis (filtres, recherche)
 
