@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags-ignore: ['v*'] # tags are handled by release.yml
+  pull_request:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Windows: full pipeline — analyze, test, native build, installer packaging.
+  # ---------------------------------------------------------------------------
+  windows:
+    name: Windows build & package
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Build CLI (pub get + analyze + test + compile exe + smoke test)
+        run: powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Package installer + portable zip
+        run: powershell -ExecutionPolicy Bypass -File scripts/package_windows.ps1
+
+      - name: Verify installer artifact (silent install + checks + uninstall)
+        run: |
+          $setup = Get-ChildItem dist -Filter 'FlutterGo-Setup-*.exe' | Select-Object -First 1
+          if (-not $setup) { Write-Error 'No installer artifact produced'; exit 1 }
+          powershell -ExecutionPolicy Bypass -File scripts/verify_installation.ps1 -Artifact $setup.FullName -Uninstall
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fluttergo-windows-${{ github.sha }}
+          path: |
+            dist/FlutterGo-Setup-*.exe
+            dist/FlutterGo-Portable-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Linux: fast sanity job — same analyze/test/compile pipeline, catches
+  # cross-platform regressions cheaply on every push.
+  # ---------------------------------------------------------------------------
+  linux-sanity:
+    name: Linux sanity (analyze + test + compile)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Build CLI
+        shell: bash
+        run: |
+          chmod +x scripts/build_cli.sh
+          ./scripts/build_cli.sh
