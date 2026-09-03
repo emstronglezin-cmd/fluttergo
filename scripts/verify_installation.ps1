@@ -1,0 +1,133 @@
+# =============================================================================
+# Flutter Go — installation verification script
+# =============================================================================
+# Verifies either:
+#   1. an INSTALLED Flutter Go (default): finds fluttergo on PATH or in the
+#      default install dir, checks --version, doctor exit behavior.
+#   2. a built ARTIFACT (-Artifact <path to FlutterGo-Setup-*.exe>): performs a
+#      SILENT install into the default per-user location, verifies the binary,
+#      then optionally uninstalls (-Uninstall).
+#
+# Usage:
+#   powershell -ExecutionPolicy Bypass -File scripts\verify_installation.ps1
+#   powershell -ExecutionPolicy Bypass -File scripts\verify_installation.ps1 `
+#       -Artifact dist\FlutterGo-Setup-0.8.0.exe -Uninstall
+# =============================================================================
+[CmdletBinding()]
+param(
+    [string]$Artifact,
+    [switch]$Uninstall
+)
+
+$ErrorActionPreference = 'Stop'
+$InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\FlutterGo'
+$Failures = 0
+
+function Check($name, [scriptblock]$block) {
+    try {
+        & $block
+        Write-Host "[PASS] $name" -ForegroundColor Green
+    } catch {
+        Write-Host "[FAIL] $name — $($_.Exception.Message)" -ForegroundColor Red
+        $script:Failures++
+    }
+}
+
+# --- Optional: silent install of the artifact --------------------------------
+if ($Artifact) {
+    if (-not (Test-Path $Artifact)) { Write-Error "Artifact not found: $Artifact"; exit 1 }
+    Write-Host "==> Silent install: $Artifact" -ForegroundColor Cyan
+    # /TASKS="addtopath" exercises the PATH integration code path.
+    $p = Start-Process -FilePath (Resolve-Path $Artifact) `
+        -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=addtopath' `
+        -Wait -PassThru
+    if ($p.ExitCode -ne 0) { Write-Error "Installer exited with code $($p.ExitCode)"; exit 1 }
+    Write-Host '==> Install finished' -ForegroundColor Cyan
+}
+
+# --- Locate the installed binary ----------------------------------------------
+$Exe = $null
+$cmd = Get-Command fluttergo -ErrorAction SilentlyContinue
+if ($cmd) { $Exe = $cmd.Source }
+if (-not $Exe -and (Test-Path (Join-Path $InstallDir 'fluttergo.exe'))) {
+    $Exe = Join-Path $InstallDir 'fluttergo.exe'
+    Write-Host "NOTE: fluttergo not on PATH of THIS shell (PATH changes need a new terminal)." -ForegroundColor Yellow
+    Write-Host "      Using install dir directly: $Exe" -ForegroundColor Yellow
+}
+if (-not $Exe) {
+    Write-Host '[FAIL] fluttergo.exe not found (neither on PATH nor in the default install dir).' -ForegroundColor Red
+    exit 1
+}
+Write-Host "==> Verifying binary: $Exe" -ForegroundColor Cyan
+
+# --- Checks ---------------------------------------------------------------------
+Check 'fluttergo --version runs and reports a version' {
+    $v = & $Exe --version
+    if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+    if ($v -notmatch 'Flutter Go CLI \d+\.\d+\.\d+') { throw "unexpected output: $v" }
+    Write-Host "       $v"
+}
+
+Check 'fluttergo help runs' {
+    & $Exe help | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+}
+
+Check 'fluttergo doctor runs (diagnostics may report missing SDKs — that is OK)' {
+    & $Exe doctor | Out-Null
+    # doctor returns 0 even with failed checks; it must simply not crash.
+    if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+}
+
+Check 'binary works from a directory OUTSIDE the repository' {
+    Push-Location $env:TEMP
+    try {
+        & $Exe --version | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+    } finally { Pop-Location }
+}
+
+Check 'user PATH contains the install dir (registry — visible to NEW shells)' {
+    $userPath = (Get-ItemProperty -Path 'HKCU:\Environment' -Name Path -ErrorAction SilentlyContinue).Path
+    if (-not $userPath -or ($userPath -notlike "*$InstallDir*")) {
+        throw "install dir not in HKCU\Environment\Path (did you select the 'Add to PATH' task?)"
+    }
+}
+
+Check 'no duplicate PATH entries for the install dir' {
+    $userPath = (Get-ItemProperty -Path 'HKCU:\Environment' -Name Path -ErrorAction SilentlyContinue).Path
+    $hits = ($userPath -split ';' | Where-Object { $_.TrimEnd('\') -ieq $InstallDir.TrimEnd('\') }).Count
+    if ($hits -gt 1) { throw "found $hits duplicate entries" }
+}
+
+# --- Optional: uninstall + verify cleanup ---------------------------------------
+if ($Uninstall) {
+    $uninst = Join-Path $InstallDir 'unins000.exe'
+    Check 'uninstaller exists' {
+        if (-not (Test-Path $uninst)) { throw "not found: $uninst" }
+    }
+    if (Test-Path $uninst) {
+        Write-Host '==> Silent uninstall' -ForegroundColor Cyan
+        Start-Process -FilePath $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+        Start-Sleep -Seconds 2
+        Check 'install dir removed after uninstall' {
+            if (Test-Path (Join-Path $InstallDir 'fluttergo.exe')) { throw 'fluttergo.exe still present' }
+        }
+        Check 'PATH entry removed after uninstall' {
+            $userPath = (Get-ItemProperty -Path 'HKCU:\Environment' -Name Path -ErrorAction SilentlyContinue).Path
+            if ($userPath -and ($userPath -split ';' | Where-Object { $_.TrimEnd('\') -ieq $InstallDir.TrimEnd('\') })) {
+                throw 'install dir still in user PATH'
+            }
+        }
+    }
+}
+
+# --- Result -----------------------------------------------------------------------
+Write-Host ''
+if ($Failures -eq 0) {
+    Write-Host 'VERIFICATION OK — all checks passed.' -ForegroundColor Green
+    exit 0
+} else {
+    Write-Host "VERIFICATION FAILED — $Failures check(s) failed." -ForegroundColor Red
+    exit 1
+}

@@ -30,7 +30,50 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 
 ## Installation
 
-### Depuis les sources (recommandé pour l'instant)
+### Windows (installateur — recommandé)
+
+1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis les
+   [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases)
+2. Double-cliquez sur l'installateur
+3. Laissez cochée l'option **« Add Flutter Go to PATH »** (recommandé)
+4. Terminez l'installation
+5. **Ouvrez un NOUVEAU terminal** (PowerShell, CMD ou Windows Terminal)
+6. Vérifiez :
+
+```powershell
+fluttergo --version
+fluttergo doctor
+```
+
+Détails de l'installateur :
+
+- Installation **par utilisateur** dans `%LOCALAPPDATA%\Programs\FlutterGo`
+  — **aucun droit administrateur requis**
+- L'option PATH modifie uniquement le **PATH utilisateur** (jamais le PATH système),
+  sans créer de doublons
+- Entrée de désinstallation propre dans « Applications installées » de Windows
+  (la désinstallation retire aussi l'entrée PATH ajoutée)
+- Si vous refusez l'option PATH, Flutter Go reste utilisable via son chemin
+  complet : `%LOCALAPPDATA%\Programs\FlutterGo\fluttergo.exe`
+
+Une archive portable `FlutterGo-Portable-<version>.zip` (juste `fluttergo.exe`,
+aucun installateur) est aussi publiée à chaque release.
+
+#### Dépannage Windows
+
+| Problème | Solution |
+|---|---|
+| `fluttergo : commande introuvable` | Ouvrez un **nouveau** terminal : les terminaux déjà ouverts ne voient pas le PATH mis à jour. Vérifiez aussi que l'option « Add Flutter Go to PATH » était cochée à l'installation (sinon relancez l'installateur). |
+| PATH toujours pas pris en compte | Déconnectez/reconnectez votre session Windows, ou vérifiez `HKCU\Environment\Path` (doit contenir `%LOCALAPPDATA%\Programs\FlutterGo`). |
+| `[FAIL] Flutter SDK not found` dans `fluttergo doctor` | Installez le [SDK Flutter](https://docs.flutter.dev/get-started/install/windows) et assurez-vous que `flutter` est sur votre PATH. Flutter Go pilote le SDK officiel, il ne le remplace pas. |
+| `[FAIL] Android SDK` | Installez Android Studio (ou les command-line tools), puis `flutter config --android-sdk <chemin>` et définissez `ANDROID_HOME`. |
+| `ADB` indisponible / 0 device | Vérifiez le câble et le « Débogage USB » sur le téléphone ; `adb devices` doit lister l'appareil. Vous pouvez pointer un adb précis via la variable `FLUTTERGO_ADB`. |
+
+> Note : l'installateur installe **Flutter Go uniquement**. Les SDK de
+> développement (Flutter, Android, Java) ne sont pas embarqués : `fluttergo doctor`
+> les détecte et vous dit exactement ce qui manque.
+
+### Depuis les sources
 
 Prérequis : [SDK Dart](https://dart.dev/get-dart) ≥ 3.5
 
@@ -43,11 +86,22 @@ dart pub global activate --source path .
 
 La commande `fluttergo` est alors disponible partout dans votre terminal.
 
-### Binaires Windows
+### Compiler l'installateur soi-même (Windows)
 
-Téléchargez `fluttergo.exe` depuis les
-[Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases)
-et ajoutez-le à votre `PATH`.
+Prérequis : SDK Dart + [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+(`choco install innosetup` ou `winget install JRSoftware.InnoSetup`).
+
+```powershell
+# 1. Build du binaire natif (pub get + analyze + tests + compile + smoke test)
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+
+# 2. Packaging (installateur + zip portable dans dist\)
+powershell -ExecutionPolicy Bypass -File scripts\package_windows.ps1
+
+# 3. Vérification de bout en bout (install silencieuse + checks + désinstallation)
+powershell -ExecutionPolicy Bypass -File scripts\verify_installation.ps1 `
+    -Artifact dist\FlutterGo-Setup-<version>.exe -Uninstall
+```
 
 ## Utilisation
 

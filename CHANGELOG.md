@@ -4,6 +4,46 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.8.0] - 2026-09-02
+
+### Ajouté — Pipeline de distribution Windows
+- **Installateur Windows (Inno Setup)** : `installer/fluttergo.iss` produit
+  `FlutterGo-Setup-<version>.exe` — installation par utilisateur
+  (`%LOCALAPPDATA%\Programs\FlutterGo`, aucun droit admin), option explicite
+  « Add Flutter Go to PATH » (PATH utilisateur uniquement, sans doublons,
+  broadcast `WM_SETTINGCHANGE`), entrée de désinstallation propre qui retire
+  aussi le PATH, raccourci Menu Démarrer optionnel.
+- **Binaire natif autonome** : `dart compile exe` — `fluttergo.exe` fonctionne
+  hors du dépôt source, sans SDK Dart installé.
+- **Scripts de build reproductibles** :
+  - `scripts/build_windows.ps1` — clean → pub get → analyze → test →
+    compile exe → smoke test → contrôle de cohérence de version ;
+  - `scripts/package_windows.ps1` — installateur + zip portable dans `dist/` ;
+  - `scripts/verify_installation.ps1` — install silencieuse, vérification
+    `--version`/`doctor`/PATH/doublons, désinstallation vérifiée ;
+  - `scripts/build_cli.sh` — même pipeline pour Linux/macOS.
+- **CI GitHub Actions** (`.github/workflows/ci.yml`) : job Windows complet
+  (build + packaging Inno Setup + vérification de l'installateur par install
+  silencieuse + upload des artefacts) et job Linux de sanité, sur push /
+  pull_request / workflow_dispatch.
+- **Workflow de release** (`.github/workflows/release.yml`) : déclenché par tag
+  `v*` (ou dispatch manuel), vérifie la cohérence tag ↔ pubspec, rebuild,
+  re-teste, package, vérifie l'artefact, calcule les SHA256 et publie la
+  GitHub Release avec `FlutterGo-Setup-<version>.exe` +
+  `FlutterGo-Portable-<version>.zip`.
+- **Hook de distribution externe optionnel** : `scripts/distribution_hook.ps1`
+  + `.env.example` — activé uniquement si les secrets `DISTRIBUTION_API_KEY`
+  et `DISTRIBUTION_API_URL` existent ; jamais bloquant quand non configuré ;
+  aucun secret dans le dépôt.
+- **Version unique** : `lib/src/version.dart` est la source de vérité,
+  vérifiée contre `pubspec.yaml` par les scripts et contre le tag git par la
+  release. Alias `fluttergo version` ajouté.
+
+### Corrigé
+- `test/team_test.dart` : le test « normalizes backslashes » supposait le
+  séparateur Windows et échouait sur Linux/macOS — rendu multi-plateforme
+  (CI Linux verte).
+
 ## [0.7.0] - 2026-08-25
 
 ### Ajouté

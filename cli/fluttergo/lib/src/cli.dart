@@ -9,6 +9,7 @@ import 'commands/join.dart';
 import 'commands/run.dart';
 import 'commands/share.dart';
 import 'commands/wifi.dart';
+import 'version.dart';
 
 class FlutterGoCli {
   FlutterGoCli(this.out, this.err, this.input);
@@ -31,7 +32,8 @@ class FlutterGoCli {
         _printUsage();
         return 0;
       case '--version':
-        out.writeln('Flutter Go CLI 0.7.0');
+      case 'version':
+        out.writeln('Flutter Go CLI $flutterGoVersion');
         return 0;
       case 'doctor':
         return DoctorCommand(out, err).run();

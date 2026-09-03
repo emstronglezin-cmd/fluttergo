@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fluttergo/src/team.dart';
 import 'package:test/test.dart';
 
@@ -13,9 +15,10 @@ void main() {
     test('normalizes backslashes', () {
       final p = sanitizeLibPath('lib\\models\\user.dart');
       expect(p, isNotNull);
-      // Forward slashes are gone; platform separator is used instead.
-      expect(p!.contains('/'), isFalse);
-      expect(p.endsWith('user.dart'), isTrue);
+      // Backslashes are normalized to the platform separator (platform-safe:
+      // on Windows the separator is '\', on Linux/macOS it is '/').
+      final sep = Platform.pathSeparator;
+      expect(p, 'lib${sep}models${sep}user.dart');
     });
 
     test('rejects paths outside lib/', () {

@@ -2,36 +2,111 @@
 
 ## Dernière mise à jour
 
-- Date : 2026-08-25
-- Session : 2
-- Phase : Phase 3 — iOS (attach v0.7.0 prêt, validation Mac en attente)
+- Date : 2026-09-02
+- Session : 3
+- Phase : Phase Distribution — pipeline Windows (v0.8.0)
 - Statut global : IN_PROGRESS
 
 ## Tâche actuelle
 
 ### ID
-PHASE-3-TASK-2
+PHASE-DIST-TASK-1
 
 ### Statut
-IN_PROGRESS
+DONE (côté code/pipeline) — validation finale de l'installateur en attente
+d'une exécution CI Windows ou d'un PC Windows (voir « Limites actuelles »)
 
 ### Objectif
-Valider la boucle **Windows → iPhone** : installation initiale depuis macOS
-(quelques heures de Mac disponibles), puis Hot Reload quotidien depuis
-Windows via `fluttergo attach` (v0.7.0).
+Distribution Windows réelle : `FlutterGo-Setup-<version>.exe` installable sur
+n'importe quel PC Windows, commande `fluttergo` disponible dans
+PowerShell/CMD (option PATH), désinstallation propre.
 
 ### Dernière action réalisée
-Implémentation de `fluttergo attach` (v0.7.0) : connexion à une app déjà
-installée/lancée sur l'appareil via `flutter attach --machine`, découverte
-réseau auto ou `-d <id>`, Hot Reload/Restart + watcher lib/**, reconnexion
-en boucle. `FlutterDaemon` étendu (spawn générique + relais stderr).
-dart analyze OK, dart test 33/33, binaire recompilé.
+Session 3 (2026-09-02) — pipeline de distribution complet implémenté :
+- Correction test multi-plateforme (`team_test.dart`) → 33/33 verts sur Linux.
+- `lib/src/version.dart` (source unique de version) + bump 0.8.0.
+- `installer/fluttergo.iss` (Inno Setup 6, per-user, PATH optionnel sans
+  doublons, uninstall propre).
+- Scripts : `build_windows.ps1`, `package_windows.ps1`,
+  `verify_installation.ps1`, `build_cli.sh`, `distribution_hook.ps1`.
+- Workflows : `.github/workflows/ci.yml` (Windows + Linux) et
+  `.github/workflows/release.yml` (tag v* → release + artefacts + SHA256 +
+  hook distribution optionnel).
+- `.env.example` (DISTRIBUTION_API_KEY / DISTRIBUTION_API_URL), .gitignore
+  étendu (dist/, .env).
+- Pipeline local exécuté RÉELLEMENT sur Linux : pub get, analyze (0 issue),
+  test (33/33), `dart compile exe` (binaire 7.2 MB), smoke test `--version`
+  et `doctor` HORS du dépôt source → OK.
 
 ### Prochaine action exacte
-Sur le Mac : Xcode + Apple ID + Developer Mode iPhone, cloner le repo,
-`flutter run -d <iphone>` sur le projet démo (signature), noter le comportement.
-De retour sur Windows : lancer l'app sur l'iPhone, puis `fluttergo attach`
-sur le même Wi-Fi et mesurer le Hot Reload (< 3 s visé).
+Pousser sur GitHub, vérifier que le job CI Windows passe (build + ISCC +
+install silencieuse + uninstall vérifiés par `verify_installation.ps1`),
+puis tagger `v0.8.0` pour produire la première release installable.
+
+## Distribution Windows (v0.8.0)
+
+### Décision de packaging
+- **Compilation** : `dart compile exe` → binaire natif autonome
+  (`fluttergo.exe`, ~7-8 MB, aucun runtime Dart requis, fonctionne hors du
+  dépôt). Choisi car le projet est un CLI Dart pur : c'est le mécanisme
+  officiel, zéro dépendance ajoutée.
+- **Installateur** : **Inno Setup 6**. Choisi contre NSIS/WiX car :
+  script unique lisible, support natif per-user (`PrivilegesRequired=lowest`,
+  pas d'admin), gestion PATH utilisateur propre en Pascal (anti-doublons +
+  retrait à la désinstallation), `ChangesEnvironment=yes` (broadcast
+  WM_SETTINGCHANGE), désinstalleur généré automatiquement, disponible sur
+  les runners GitHub `windows-latest` via `choco install innosetup`.
+  WiX aurait exigé un MSI plus lourd pour zéro bénéfice ici ; NSIS gère
+  moins bien le PATH per-user proprement.
+- **Dépendances externes** (Flutter SDK, Android SDK, ADB, Java) : NON
+  embarquées (plusieurs Go, versions propres à chaque dev). Détection et
+  diagnostic actionnable par `fluttergo doctor` (déjà implémenté).
+
+### Commandes de build
+```powershell
+# Windows (produit dist\FlutterGo-Setup-<v>.exe + zip portable)
+powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
+powershell -ExecutionPolicy Bypass -File scripts\package_windows.ps1
+powershell -ExecutionPolicy Bypass -File scripts\verify_installation.ps1 -Artifact dist\FlutterGo-Setup-0.8.0.exe -Uninstall
+```
+```bash
+# Linux/macOS (binaire seul, sanité)
+./scripts/build_cli.sh
+```
+
+### Artefacts
+- `cli/fluttergo/build/fluttergo(.exe)` — binaire natif (généré, non versionné)
+- `dist/FlutterGo-Setup-<version>.exe` — installateur (généré par ISCC)
+- `dist/FlutterGo-Portable-<version>.zip` — zip portable
+
+### Statut CI / Release
+- `ci.yml` : créé, YAML validé, **pas encore exécuté sur GitHub** (sera
+  déclenché par le push de cette session).
+- `release.yml` : créé, YAML validé, déclenchement par tag `v*` uniquement,
+  garde-fou tag ↔ pubspec, **jamais de release sur push normal**.
+- Hook distribution externe : optionnel, gated sur les secrets
+  `DISTRIBUTION_API_KEY` + `DISTRIBUTION_API_URL`, skip silencieux sinon.
+
+### Tests réellement exécutés (session 3, sandbox Linux)
+- `dart pub get` — OK
+- `dart analyze` — No issues found!
+- `dart test` — 33/33 passés (après correction multi-plateforme)
+- `dart compile exe` — binaire 7.2 MB généré
+- Smoke test binaire autonome copié dans /tmp (HORS dépôt) :
+  `--version` → « Flutter Go CLI 0.8.0 » ; `doctor` → diagnostics corrects
+- `./scripts/build_cli.sh` — pipeline complet OK de bout en bout
+- Validation YAML des 2 workflows — OK
+
+### Non testé (et pourquoi)
+- **Compilation de l'installateur (ISCC)** : sandbox Linux, pas d'Inno
+  Setup/Wine ni de PowerShell. Sera exécuté par le job CI `windows-latest`.
+- **Install/uninstall réels sur Windows** : aucun hôte Windows dans cet
+  environnement. Le job CI exécute `verify_installation.ps1 -Artifact ...
+  -Uninstall` (install silencieuse + checks + désinstallation) sur un runner
+  Windows propre — c'est le test « machine propre » automatisé.
+- **Compilation croisée Windows depuis Linux** : `dart compile exe` ne
+  supporte pas la cross-compilation → le .exe DOIT être produit sous Windows
+  (CI ou PC local).
 
 ## Progression
 
@@ -174,6 +249,19 @@ cd C:\Users\lezin\AppData\Local\Temp\opencode\demo_app
 ```
 
 ## Journal des dernières actions
+
+### 2026-09-02 (session 3 — distribution Windows)
+- Action : pipeline de distribution complet (Inno Setup, scripts PS1/sh,
+  CI + release workflows, hook distribution optionnel, version unique 0.8.0,
+  correction test multi-plateforme, README installation Windows +
+  troubleshooting, CHANGELOG 0.8.0).
+- Résultat : build local Linux 100 % vert (analyze 0 issue, 33/33 tests,
+  binaire natif fonctionnel hors dépôt). Installateur non compilable dans le
+  sandbox Linux (ISCC = Windows) → délégué au job CI windows-latest qui
+  inclut une vérification install/uninstall silencieuse automatisée.
+- Test : dart pub get / analyze / test / compile exe / smoke tests /tmp,
+  build_cli.sh de bout en bout, YAML workflows validé.
+- Prochaine action : push GitHub → surveiller le run CI Windows → tag v0.8.0.
 
 ### 2026-08-23T00:00Z (session 1)
 - Action : création CLI, validation boucle Chrome, configuration Android (SDK existant détecté et déclaré), préparation iPhone (détection + BLOCKED explicite).
