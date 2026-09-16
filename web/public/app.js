@@ -47,7 +47,11 @@ form.addEventListener('submit', async event => {
   try {
     await request(loginMode ? '/api/auth/login' : '/api/auth/register', { method: 'POST', body: JSON.stringify(body) });
     dialog.close();
-    await startCheckout();
+    if (loginMode) {
+      window.alert('Connexion réussie. Votre espace Flutter Go est ouvert.');
+    } else {
+      await startCheckout();
+    }
   } catch (formError) { error.textContent = formError.message; }
 });
 document.querySelector('#heroCta').addEventListener('click', openAuth);
