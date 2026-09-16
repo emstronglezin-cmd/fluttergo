@@ -166,6 +166,12 @@ app.post('/api/billing/checkout', auth, async (req, res) => {
     res.json(result);
   } catch (error) {
     console.error(error);
+    if (error instanceof Error && error.message === 'SasPay is not configured') {
+      return res.status(503).json({
+        code: 'PAYMENT_NOT_CONFIGURED',
+        error: 'Le paiement SasPay n’est pas encore configuré sur ce service.'
+      });
+    }
     res.status(502).json({ error: 'Le service de paiement est temporairement indisponible.' });
   }
 });

@@ -22,7 +22,11 @@ function setMode(login) {
 async function request(url, options = {}) {
   const response = await fetch(url, { headers: { 'content-type': 'application/json', ...(options.headers || {}) }, ...options });
   const data = response.status === 204 ? {} : await response.json();
-  if (!response.ok) throw new Error(data.error || 'Une erreur est survenue.');
+  if (!response.ok) {
+    const requestError = new Error(data.error || 'Une erreur est survenue.');
+    requestError.code = data.code;
+    throw requestError;
+  }
   return data;
 }
 async function startCheckout() {
@@ -30,7 +34,9 @@ async function startCheckout() {
     const result = await request('/api/billing/checkout', { method: 'POST', body: '{}' });
     window.location.href = result.url;
   } catch (checkoutError) {
-    error.textContent = checkoutError.message;
+    error.textContent = checkoutError.code === 'PAYMENT_NOT_CONFIGURED'
+      ? 'Compte créé. Le paiement SasPay doit encore être configuré par l’administrateur.'
+      : checkoutError.message;
     openAuth();
   }
 }
