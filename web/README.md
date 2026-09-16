@@ -43,6 +43,9 @@ Health Check Path: /api/health
 Plan: Free (preview uniquement)
 ```
 
+Le projet est verrouillé sur Node.js 22. Ne pas utiliser Node 26 avec
+`better-sqlite3` dans ce déploiement.
+
 Pour tester gratuitement l'interface, utilise temporairement :
 
 ```env
