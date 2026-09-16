@@ -239,8 +239,8 @@ Avant la production, renseignez le contrat marchand SasPay dans `web/.env` :
 `SASPAY_CHECKOUT_URL`, ou `SASPAY_API_URL` avec `SASPAY_API_KEY`, ainsi que
 `SASPAY_WEBHOOK_SECRET`. Le serveur impose le prix côté backend et traite les
 webhooks de manière idempotente. Voir [web/README.md](web/README.md) pour le
-déploiement HTTPS, la base persistante et les vérifications à demander à
-SasPay.
+déploiement Render manuel, la différence preview/production et les
+vérifications à demander à SasPay.
 
 ## Licence
 

@@ -26,21 +26,52 @@ Le montant est imposé côté serveur à `100` centimes EUR. En production, `SAS
 
 Utiliser une vraie base SQLite persistante ou remplacer le repository par PostgreSQL, activer HTTPS, définir `NODE_ENV=production`, `PUBLIC_BASE_URL`, `DATABASE_PATH` et les secrets SasPay. Placer le service derrière un reverse proxy avec sauvegardes de base et logs. Ne jamais committer `.env`.
 
-## Déploiement Render automatisé
+## Déploiement Render manuel sans Blueprint
 
-Le fichier [`../render.yaml`](../render.yaml) crée le service Node, le disque
-persistant SQLite et le health check. Dans Render :
+Le Blueprint n'est pas nécessaire. Crée un Web Service Render lié à la branche
+`main` : chaque push déclenchera ensuite automatiquement un redéploiement.
 
-1. `New` > `Blueprint` > sélectionner le dépôt GitHub.
-2. Render détecte `render.yaml` et demande uniquement les valeurs marquées
-	`sync: false`.
-3. Entrer `PUBLIC_BASE_URL` avec l'URL Render temporaire, puis les valeurs
-	SasPay reçues du compte marchand.
-4. Après le premier déploiement, remplacer `PUBLIC_BASE_URL` par le domaine
-	définitif et redéployer.
-5. Enregistrer `https://<domaine>/api/webhooks/saspay` dans SasPay.
+Paramètres :
 
-Le plan `starter` est utilisé car SQLite a besoin d'un disque persistant. Ne
-pas utiliser le plan gratuit pour la production : son système de fichiers peut
-être éphémère. Si Render fournit finalement un contrat SasPay différent,
-adapter uniquement `createSasPayCheckout` et `validWebhook` dans `server.js`.
+```text
+Type: Web Service
+Root Directory: web
+Runtime: Node
+Build Command: npm ci
+Start Command: npm start
+Health Check Path: /api/health
+Plan: Free (preview uniquement)
+```
+
+Pour tester gratuitement l'interface, utilise temporairement :
+
+```env
+NODE_ENV=development
+DATABASE_PATH=/tmp/fluttergo-preview.sqlite
+PUBLIC_BASE_URL=https://<nom-du-service>.onrender.com
+```
+
+Ce mode est une preview : le plan gratuit peut arrêter le service et effacer
+le fichier SQLite. Il ne doit pas recevoir de vrais abonnements.
+
+Pour encaisser réellement 1 EUR, il faut ensuite une base persistante (disque
+Render payant ou PostgreSQL externe gratuit comme Supabase/Neon). Ajoute alors
+les secrets SasPay dans Render, jamais dans Git :
+
+```env
+NODE_ENV=production
+PUBLIC_BASE_URL=https://<domaine-final>
+SASPAY_CHECKOUT_URL=...
+SASPAY_API_URL=...
+SASPAY_API_KEY=...
+SASPAY_WEBHOOK_SECRET=...
+```
+
+Webhook à déclarer chez SasPay :
+
+```text
+https://<domaine-final>/api/webhooks/saspay
+```
+
+Si Render fournit finalement un contrat SasPay différent, adapter uniquement
+`createSasPayCheckout` et `validWebhook` dans `server.js`.
