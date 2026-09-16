@@ -1,5 +1,19 @@
 # Flutter Go — Distribution & Monétisation
 
+## Mise en œuvre actuelle
+
+Le pipeline Windows est maintenant activé dans `.github/workflows/ci.yml` et
+`.github/workflows/release.yml`. Le dépôt contient aussi un portail externe
+dans `web/` : inscription, session serveur, offre Flutter Go Pro à **1 EUR par
+mois**, redirection vers le checkout SasPay et webhook idempotent. Le montant
+est imposé par le backend en centimes et aucune donnée bancaire n'est stockée.
+
+Le contrat marchand SasPay doit encore être confirmé avant production. Le
+portail accepte soit un checkout hébergé (`SASPAY_CHECKOUT_URL`), soit une API
+de création de checkout (`SASPAY_API_URL` + `SASPAY_API_KEY`). La signature et
+le nom exact des événements webhook doivent être alignés avec la documentation
+SasPay, puis `SASPAY_WEBHOOK_SECRET` doit être défini en production.
+
 > Préparé le 2026-08-24. Basé sur l'état du projet : CLI Dart `fluttergo` v0.1.0
 > (`cli/fluttergo`), doctor/devices/run fonctionnels, Hot Reload validé sur Chrome,
 > Android prêt, iOS en détection seule depuis Windows.

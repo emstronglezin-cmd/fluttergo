@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Flutter Go Pro : le développement Flutter sans friction, à 1 € par mois.">
+  <title>Flutter Go Pro · Le raccourci vers le mobile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark">FG</span><span>FLUTTER<span class="accent">GO</span></span></a><nav><a href="#features">Fonctions</a><a href="#pricing">Tarif</a><button class="text-button" id="loginLink">Se connecter</button></nav></header>
+  <main>
+    <section class="hero"><div class="hero-copy"><p class="eyebrow">FLUTTER GO / PROTOCOL 01</p><h1>Le mobile.<br><em>Sans l’attente.</em></h1><p class="lede">Un cycle de développement Flutter plus court, plus net, plus proche de votre appareil. Hot Reload, Wi-Fi et sessions d’équipe dans un seul outil.</p><div class="hero-actions"><button class="primary" id="heroCta">Commencer à 1 € <span>↗</span></button><a class="quiet-link" href="https://github.com/emstronglezin-cmd/fluttergo">Voir le projet ↗</a></div></div><div class="hero-panel"><div class="panel-top"><span class="live-dot"></span> SESSION ACTIVE <span class="panel-time">00:03:42</span></div><div class="terminal"><p><span class="muted">$</span> fluttergo run --all</p><p class="success">✓ Pixel 8 <span>connected / wifi</span></p><p class="success">✓ iPhone 15 <span>attached / lan</span></p><p class="accent-line">⚡ hot reload <strong>184 ms</strong></p><p class="cursor">_</p></div><div class="panel-footer"><span>2 devices</span><span>lib/home.dart</span><span>⌘ R</span></div></div></section>
+    <section class="ticker"><span>BUILD LESS</span><span>TEST CLOSER</span><span>SHIP SOONER</span><span>FLUTTERGO PRO / 1€</span></section>
+    <section class="feature-section" id="features"><div class="section-intro"><p class="eyebrow">OUTIL, PAS SURCOUCHE</p><h2>Tout ce qui rapproche<br>l’idée de l’écran.</h2></div><div class="features"><article><span class="feature-number">01</span><h3>Connexion Wi-Fi</h3><p>Débranchez le câble. Gardez le rythme. Android et iPhone restent dans la boucle locale.</p></article><article><span class="feature-number">02</span><h3>Équipe en direct</h3><p>Un appareil partagé, des logs visibles, des modifications synchronisées pour toute l’équipe.</p></article><article><span class="feature-number">03</span><h3>Passage iPhone</h3><p>Installez une fois depuis macOS, puis itérez depuis Windows avec attach et Hot Reload.</p></article></div></section>
+    <section class="pricing" id="pricing"><div><p class="eyebrow">PRO / MENSUEL</p><h2>Un euro pour<br><em>garder le flow.</em></h2><p class="pricing-copy">Le cœur de Flutter Go reste gratuit et open source. Pro finance les fonctions de collaboration et les outils qui font gagner du temps.</p></div><div class="price-card"><div class="price"><span>€</span><strong>1</strong><small>/ mois</small></div><ul><li>Pairing et sessions Wi-Fi</li><li>Sessions d’équipe locales</li><li>Journal des connexions</li><li>Support prioritaire</li></ul><button class="primary wide" id="priceCta">Créer mon compte <span>↗</span></button><p class="fine-print">Paiement sécurisé par SasPay. Annulation à tout moment.</p></div></section>
+    <section class="closing"><p class="eyebrow">READY WHEN YOU ARE</p><h2>Votre prochaine sauvegarde<br>mérite d’être <em>instantanée.</em></h2><button class="outline" id="closingCta">Accéder à Flutter Go Pro ↗</button></section>
+  </main>
+  <footer><span>© 2026 Flutter Go</span><span>OPEN SOURCE / MIT</span><span><a href="https://github.com/emstronglezin-cmd/fluttergo">GitHub ↗</a></span></footer>
+  <dialog id="authDialog"><div class="dialog-head"><span class="brand">FLUTTER<span class="accent">GO</span></span><button class="close" id="closeDialog">×</button></div><div id="authView"><p class="eyebrow" id="authEyebrow">ACCÈS PRO</p><h2 id="authTitle">Créer votre compte.</h2><p class="dialog-copy">Un compte pour votre abonnement, vos sessions et votre espace Flutter Go.</p><form id="authForm"><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Mot de passe<input type="password" name="password" minlength="8" autocomplete="current-password" required></label><button class="primary wide" type="submit" id="authSubmit">Continuer ↗</button></form><button class="switch-auth" id="switchAuth">J’ai déjà un compte</button><p class="form-error" id="formError"></p></div></dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

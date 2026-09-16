@@ -22,3 +22,8 @@ dist/
 # Secrets — NEVER commit real environment files
 .env
 .env.local
+
+# Membership portal
+web/node_modules/
+web/data/
+web/*.sqlite

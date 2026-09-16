@@ -221,6 +221,27 @@ dart analyze   # doit être propre
 dart test      # tests unitaires
 ```
 
+## Flutter Go Pro et portail d'abonnement
+
+Le portail externe de Flutter Go se trouve dans [web](web/). Il propose un
+abonnement Pro à **1 EUR par mois**, avec inscription, connexion, session
+serveur et redirection vers le checkout SasPay. Les données de carte ne sont
+jamais stockées par Flutter Go.
+
+```bash
+cd web
+npm install
+cp .env.example .env
+npm start
+```
+
+Avant la production, renseignez le contrat marchand SasPay dans `web/.env` :
+`SASPAY_CHECKOUT_URL`, ou `SASPAY_API_URL` avec `SASPAY_API_KEY`, ainsi que
+`SASPAY_WEBHOOK_SECRET`. Le serveur impose le prix côté backend et traite les
+webhooks de manière idempotente. Voir [web/README.md](web/README.md) pour le
+déploiement HTTPS, la base persistante et les vérifications à demander à
+SasPay.
+
 ## Licence
 
 [MIT](LICENSE) — utilisez-le, modifiez-le, partagez-le librement.

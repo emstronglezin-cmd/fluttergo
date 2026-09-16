@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: fluttergo-portal
+    runtime: node
+    rootDir: web
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DATABASE_PATH
+        value: /var/data/fluttergo.sqlite
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: SASPAY_CHECKOUT_URL
+        sync: false
+      - key: SASPAY_API_URL
+        sync: false
+      - key: SASPAY_API_KEY
+        sync: false
+      - key: SASPAY_WEBHOOK_SECRET
+        sync: false
+    disk:
+      name: fluttergo-portal-data
+      mountPath: /var/data
+      sizeGB: 1
