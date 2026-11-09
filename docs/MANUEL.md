@@ -186,7 +186,7 @@ Affiche Flutter, Dart, ADB, Android SDK (plateformes/build-tools/licences),
 Java, Git et l'état iOS. Exemple de sortie :
 
 ```text
-Flutter Go 🩺 doctor
+Flutter Go — doctor
 
 ✓ Flutter    Flutter 3.35.2 • Dart 3.9.0
 ✓ Dart       Dart SDK version: 3.9.0
@@ -194,7 +194,7 @@ Flutter Go 🩺 doctor
 ✓ Android SDK C:\Android\sdk — 3 platform(s), 4 build-tools, licenses accepted
 ✓ Java       openjdk version 17.0.13
 ✓ Git        git version 2.47.3
-⚠ iOS toolchain optional — iPhone build/sign requires macOS + Xcode (not available on windows). Device detection still works: `fluttergo devices`.
+⚠ iOS toolchain optional — iPhone build/sign requires macOS + Xcode (not available on windows). Device detection still works: fluttergo devices.
 
 All required checks passed (1 optional warning(s), nothing to fix for your target).
 ```
@@ -238,7 +238,7 @@ Options :
 
 ```bash
 fluttergo run --all        # cible tous les appareils utilisables (iOS exclu hors macOS)
-fluttergo run <deviceId>   # cible un appareil précis (id affiché par `fluttergo devices`)
+fluttergo run <deviceId>   # cible un appareil précis (id affiché par fluttergo devices)
 ```
 
 **Reconnexion automatique** : si le téléphone est débranché en pleine
@@ -296,7 +296,7 @@ fluttergo host
 ```
 
 ```text
-👥 TEAM MODE — share your device with the whole team
+TEAM MODE — share your device with the whole team
 Teammates run:
   fluttergo join 192.168.1.5:8511 --token AbCdEf123456AbCd
 ```
