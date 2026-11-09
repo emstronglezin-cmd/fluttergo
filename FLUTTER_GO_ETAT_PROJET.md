@@ -278,6 +278,12 @@ fluttergo run
 - Résultat : analyze propre, 47/47 tests Dart, 13/13 tests web,
   `npm audit` 0 vulnérabilité, `build_cli.sh` de bout en bout OK
   (binaire 7.4 MB, version 0.8.1 cohérente).
+- **CI GitHub Actions entièrement verte sur `ecdd0e2`** (Windows build &
+  package : compile exe + Inno Setup + install/uninstall silencieuse
+  vérifiée ; Linux sanity ; portail web — 3/3 jobs OK). Correctifs CI :
+  PowerShell 5.1 vs UTF-8 (scripts .ps1 en ASCII pur), `$PSNativeCommandUseErrorActionPreference`
+  implicite (stderr natif → erreur terminante sous EAP=Stop), découverte du
+  comportement pwsh 5.1/7 vérifiée empiriquement sur runner réel.
 - Bugs corrigés : `doctor` exigé en exit 0 par `verify_installation.ps1`
   mais retournait 1 sous Windows (check iOS désormais optionnel) ;
   crash possible sur SDK Android partiel ; `findAdb()` Windows-only
