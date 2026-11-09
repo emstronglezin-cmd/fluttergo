@@ -205,7 +205,7 @@ class ShareCommand {
     await for (final request in server) {
       final path = request.uri.path;
       try {
-        if (path == '/app.apk' || path.startsWith('/app.apk')) {
+        if (path == '/app.apk') {
           final bytes = apkFile.readAsBytesSync();
           request.response.headers.contentType = ContentType.binary;
           request.response.headers.set(

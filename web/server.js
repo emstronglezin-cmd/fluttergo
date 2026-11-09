@@ -182,7 +182,11 @@ function validWebhook(req) {
   const signature = req.headers['x-saspay-signature'];
   if (!signature) return false;
   const expected = crypto.createHmac('sha256', secret).update(JSON.stringify(req.body)).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(String(signature)), Buffer.from(expected));
+  const signatureBuf = Buffer.from(String(signature));
+  const expectedBuf = Buffer.from(expected);
+  // timingSafeEqual throws on length mismatch — compare lengths first.
+  if (signatureBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(signatureBuf, expectedBuf);
 }
 app.post('/api/webhooks/saspay', (req, res) => {
   if (!validWebhook(req)) return res.status(401).json({ error: 'Signature invalide.' });

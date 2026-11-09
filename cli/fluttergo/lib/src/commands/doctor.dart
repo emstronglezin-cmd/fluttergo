@@ -47,15 +47,27 @@ class DoctorCommand {
 
     final results = await Future.wait(checks);
     var failures = 0;
+    var warnings = 0;
     for (final r in results) {
-      final icon = r.ok ? '✓' : '✗';
-      if (!r.ok) failures++;
+      final icon = r.ok ? '✓' : (r.optional ? '⚠' : '✗');
+      if (!r.ok) {
+        if (r.optional) {
+          warnings++;
+        } else {
+          failures++;
+        }
+      }
       out.writeln('$icon ${r.name.padRight(10)} ${r.detail}');
     }
 
     out.writeln();
     if (failures == 0) {
-      out.writeln('All checks passed.');
+      if (warnings == 0) {
+        out.writeln('All checks passed.');
+      } else {
+        out.writeln('All required checks passed '
+            '($warnings optional warning(s), nothing to fix for your target).');
+      }
       return 0;
     }
     err.writeln('$failures check(s) failed.');
@@ -64,27 +76,29 @@ class DoctorCommand {
 
   Future<CheckResult> _checkAdb() async {
     final adb = findAdb();
-    if (adb == null) {
-      return CheckResult('ADB', false, 'not found');
-    }
     final result = await checkCommand('ADB', adb, ['version'], describe: (o) {
       final line = o.trim().split('\n').first;
       return line.replaceFirst('Android Debug Bridge version ', '').trim();
     });
     if (!result.ok) return result;
-    // Show connected Android devices.
-    final devices = await Process.run(adb, ['devices']);
-    final lines = '${devices.stdout}'
-        .trim()
-        .split('\n')
-        .skip(1)
-        .where((l) => l.trim().isNotEmpty)
-        .toList();
-    return CheckResult(
-      'ADB',
-      true,
-      '${result.detail} — ${lines.length} device(s) attached',
-    );
+    // Show connected Android devices. adb can still fail here (daemon
+    // restart, permissions) — never crash the whole doctor for it.
+    try {
+      final devices = await Process.run(adb, ['devices'], runInShell: true);
+      final lines = '${devices.stdout}'
+          .trim()
+          .split('\n')
+          .skip(1)
+          .where((l) => l.trim().isNotEmpty)
+          .toList();
+      return CheckResult(
+        'ADB',
+        true,
+        '${result.detail} — ${lines.length} device(s) attached',
+      );
+    } on ProcessException {
+      return CheckResult('ADB', true, '${result.detail} — device count unavailable');
+    }
   }
 
   Future<CheckResult> _checkAndroidSdk() async {
@@ -96,10 +110,14 @@ class DoctorCommand {
       return CheckResult(
           'Android SDK', false, 'not found (set ANDROID_HOME)');
     }
+    final platformsDir = Directory(joinPath([sdk, 'platforms']));
+    final buildToolsDir = Directory(joinPath([sdk, 'build-tools']));
+    // The SDK root can exist without these (partial install) — report,
+    // don't crash.
     final platforms =
-        Directory(joinPath([sdk, 'platforms'])).listSync().length;
+        platformsDir.existsSync() ? platformsDir.listSync().length : 0;
     final buildTools =
-        Directory(joinPath([sdk, 'build-tools'])).listSync().length;
+        buildToolsDir.existsSync() ? buildToolsDir.listSync().length : 0;
     final licenses = File(joinPath([sdk, 'licenses', 'android-sdk-license']))
         .existsSync();
     return CheckResult(
@@ -112,11 +130,13 @@ class DoctorCommand {
 
   Future<CheckResult> _checkIosReadiness() async {
     if (!Platform.isMacOS) {
+      final os = Platform.operatingSystem;
       return CheckResult(
         'iOS toolchain',
         false,
-        'iPhone build/sign requires macOS + Xcode — not available on Windows. '
-        'Device detection still works if iTunes is installed.',
+        'optional — iPhone build/sign requires macOS + Xcode (not available '
+        'on $os). Device detection still works: `fluttergo devices`.',
+        optional: true,
       );
     }
     return checkCommand('iOS toolchain', 'xcodebuild', ['-version'],

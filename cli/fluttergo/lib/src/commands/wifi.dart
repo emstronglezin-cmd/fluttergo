@@ -47,7 +47,15 @@ class WifiCommand {
 
   Future<int> run(List<String> args) async {
     final adb = findAdb();
-    if (adb == null) {
+    // findAdb() falls back to `adb` on PATH; verify it actually runs so
+    // the user gets a clear message instead of confusing adb errors.
+    try {
+      final probe = await Process.run(adb, ['version'], runInShell: true);
+      if (probe.exitCode != 0) {
+        err.writeln('adb found but failed (exit ${probe.exitCode}): $adb');
+        return 1;
+      }
+    } on ProcessException {
       err.writeln('adb not found. Install the Android SDK platform-tools or '
           'set FLUTTERGO_ADB / ANDROID_HOME.');
       return 1;

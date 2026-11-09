@@ -65,11 +65,18 @@ class TeamServer {
     required this.projectDir,
     required this.onReload,
     required this.onRestart,
+    this.preferredPort = 8511,
   });
 
   final String projectDir;
   final Future<void> Function() onReload;
   final Future<void> Function() onRestart;
+
+  /// Default port for the shared session. `fluttergo join <ip>` (without
+  /// port) assumes 8511, so the host tries it first and falls back to a
+  /// free ephemeral port when it is taken (the actual port is always
+  /// printed at startup).
+  final int preferredPort;
 
   HttpServer? _server;
   String token = generateToken();
@@ -81,9 +88,13 @@ class TeamServer {
 
   Future<bool> start() async {
     try {
-      _server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
+      _server = await HttpServer.bind(InternetAddress.anyIPv4, preferredPort);
     } on SocketException {
-      return false;
+      try {
+        _server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
+      } on SocketException {
+        return false;
+      }
     }
     unawaited(_serve());
     return true;

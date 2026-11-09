@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag (vX.Y.Z)
+        description: 'Existing tag to release (e.g. v0.8.1)'
         required: true
 
 permissions:
@@ -14,40 +14,93 @@ permissions:
 
 jobs:
   release:
-    name: Build and publish Flutter Go
+    name: Build, verify & publish Windows installer
     runs-on: windows-latest
+    # Job-level env: the `secrets` context is NOT allowed in step `if:`
+    # expressions, so the optional distribution hook must read env instead.
+    env:
+      DISTRIBUTION_API_KEY: ${{ secrets.DISTRIBUTION_API_KEY }}
+      DISTRIBUTION_API_URL: ${{ secrets.DISTRIBUTION_API_URL }}
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - name: Resolve tag
         id: tag
-        shell: pwsh
         run: |
-          $tag = if ('${{ github.event_name }}' -eq 'workflow_dispatch') { '${{ github.event.inputs.tag }}' } else { '${{ github.ref_name }}' }
-          if ($tag -notmatch '^v\d+\.\d+\.\d+') { throw "Invalid tag: $tag" }
+          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
+            $tag = '${{ github.event.inputs.tag }}'
+          } else {
+            $tag = '${{ github.ref_name }}'
+          }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+') { Write-Error "Invalid tag: $tag (expected vX.Y.Z)"; exit 1 }
+          $version = $tag.TrimStart('v')
           "tag=$tag" >> $env:GITHUB_OUTPUT
-          "version=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
-      - uses: actions/checkout@v4
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Checkout tag
+        uses: actions/checkout@v4
         with:
           ref: ${{ steps.tag.outputs.tag }}
-      - uses: dart-lang/setup-dart@v1
+
+      - name: Setup Dart SDK
+        uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
-      - name: Build CLI
+
+      - name: Verify tag matches pubspec version
+        run: |
+          $pubspec = (Select-String -Path cli/fluttergo/pubspec.yaml -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim()
+          if ($pubspec -ne '${{ steps.tag.outputs.version }}') {
+            Write-Error "Tag version ${{ steps.tag.outputs.version }} != pubspec.yaml version $pubspec. Bump pubspec.yaml AND lib/src/version.dart before tagging."
+            exit 1
+          }
+
+      - name: Build CLI (pub get + analyze + test + compile exe + smoke test)
         run: powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
+
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
-      - name: Package artifacts
+
+      - name: Package installer + portable zip
         run: powershell -ExecutionPolicy Bypass -File scripts/package_windows.ps1 -Version ${{ steps.tag.outputs.version }}
-      - name: Verify install and uninstall
-        shell: pwsh
-        run: powershell -ExecutionPolicy Bypass -File scripts/verify_installation.ps1 -Artifact dist/FlutterGo-Setup-${{ steps.tag.outputs.version }}.exe -Uninstall
-      - name: Checksums
-        shell: pwsh
-        run: Get-ChildItem dist | ForEach-Object { "$((Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower())  $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+
+      - name: Verify installer artifact (silent install + checks + uninstall)
+        run: |
+          $setup = "dist/FlutterGo-Setup-${{ steps.tag.outputs.version }}.exe"
+          if (-not (Test-Path $setup)) { Write-Error "Expected artifact not found: $setup"; exit 1 }
+          powershell -ExecutionPolicy Bypass -File scripts/verify_installation.ps1 -Artifact $setup -Uninstall
+
+      - name: Compute checksums
+        run: |
+          Get-ChildItem dist -File | ForEach-Object {
+            $h = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
+          name: Flutter Go ${{ steps.tag.outputs.tag }}
           generate_release_notes: true
           files: |
             dist/FlutterGo-Setup-${{ steps.tag.outputs.version }}.exe
             dist/FlutterGo-Portable-${{ steps.tag.outputs.version }}.zip
             dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+
+      # -------------------------------------------------------------------------
+      # OPTIONAL external distribution hook.
+      # Runs ONLY when DISTRIBUTION_API_KEY and DISTRIBUTION_API_URL secrets exist.
+      # Never fails the release when unconfigured (script exits 0 with a skip
+      # message; the `if` below prevents it from even starting without secrets).
+      # -------------------------------------------------------------------------
+      - name: Notify external distribution service (optional)
+        if: ${{ env.DISTRIBUTION_API_KEY != '' && env.DISTRIBUTION_API_URL != '' }}
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts/distribution_hook.ps1 `
+            -Version ${{ steps.tag.outputs.version }} `
+            -ArtifactPath "dist/FlutterGo-Setup-${{ steps.tag.outputs.version }}.exe" `
+            -ReleaseUrl "https://github.com/${{ github.repository }}/releases/tag/${{ steps.tag.outputs.tag }}"
