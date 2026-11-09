@@ -1,5 +1,5 @@
 # =============================================================================
-# Flutter Go — installation verification script
+# Flutter Go - installation verification script
 # =============================================================================
 # Verifies either:
 #   1. an INSTALLED Flutter Go (default): finds fluttergo on PATH or in the
@@ -28,7 +28,7 @@ function Check($name, [scriptblock]$block) {
         & $block
         Write-Host "[PASS] $name" -ForegroundColor Green
     } catch {
-        Write-Host "[FAIL] $name — $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "[FAIL] $name - $($_.Exception.Message)" -ForegroundColor Red
         $script:Failures++
     }
 }
@@ -73,7 +73,7 @@ Check 'fluttergo help runs' {
     if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
 }
 
-Check 'fluttergo doctor runs (diagnostics may report missing SDKs — that is OK)' {
+Check 'fluttergo doctor runs (diagnostics may report missing SDKs - that is OK)' {
     & $Exe doctor | Out-Null
     # doctor returns 0 even with failed checks; it must simply not crash.
     if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
@@ -87,7 +87,7 @@ Check 'binary works from a directory OUTSIDE the repository' {
     } finally { Pop-Location }
 }
 
-Check 'user PATH contains the install dir (registry — visible to NEW shells)' {
+Check 'user PATH contains the install dir (registry - visible to NEW shells)' {
     $userPath = (Get-ItemProperty -Path 'HKCU:\Environment' -Name Path -ErrorAction SilentlyContinue).Path
     if (-not $userPath -or ($userPath -notlike "*$InstallDir*")) {
         throw "install dir not in HKCU\Environment\Path (did you select the 'Add to PATH' task?)"
@@ -125,9 +125,9 @@ if ($Uninstall) {
 # --- Result -----------------------------------------------------------------------
 Write-Host ''
 if ($Failures -eq 0) {
-    Write-Host 'VERIFICATION OK — all checks passed.' -ForegroundColor Green
+    Write-Host 'VERIFICATION OK - all checks passed.' -ForegroundColor Green
     exit 0
 } else {
-    Write-Host "VERIFICATION FAILED — $Failures check(s) failed." -ForegroundColor Red
+    Write-Host "VERIFICATION FAILED - $Failures check(s) failed." -ForegroundColor Red
     exit 1
 }

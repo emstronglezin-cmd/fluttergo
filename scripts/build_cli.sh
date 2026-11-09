@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Flutter Go — cross-platform CLI build (Linux/macOS)
+# Flutter Go - cross-platform CLI build (Linux/macOS)
 # =============================================================================
 # Same pipeline as scripts/build_windows.ps1, for non-Windows environments
 # (local dev on Linux/macOS, CI sanity jobs). Produces cli/fluttergo/build/fluttergo.
@@ -49,7 +49,7 @@ echo "$VERSION_OUT"
 # Version consistency: binary output must contain pubspec version.
 PUBSPEC_VERSION="$(grep -E '^version:' pubspec.yaml | awk '{print $2}')"
 if [[ "$VERSION_OUT" != *"$PUBSPEC_VERSION"* ]]; then
-  echo "ERROR: version mismatch — pubspec.yaml says '$PUBSPEC_VERSION', binary reports '$VERSION_OUT'."
+  echo "ERROR: version mismatch - pubspec.yaml says '$PUBSPEC_VERSION', binary reports '$VERSION_OUT'."
   echo "Update cli/fluttergo/lib/src/version.dart."
   exit 1
 fi

@@ -1,5 +1,5 @@
 ; =============================================================================
-; Flutter Go — Windows installer (Inno Setup 6)
+; Flutter Go - Windows installer (Inno Setup 6)
 ; =============================================================================
 ; Build (after `scripts/build_windows.ps1` has produced cli\fluttergo\build\fluttergo.exe):
 ;   ISCC.exe /DAppVersion=0.8.0 installer\fluttergo.iss
@@ -55,7 +55,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
-Name: "addtopath"; Description: "Add Flutter Go to PATH (recommended — makes 'fluttergo' available in PowerShell and CMD)"; GroupDescription: "PATH integration:"
+Name: "addtopath"; Description: "Add Flutter Go to PATH (recommended - makes 'fluttergo' available in PowerShell and CMD)"; GroupDescription: "PATH integration:"
 Name: "startmenu"; Description: "Create a Start Menu shortcut (opens PowerShell with Flutter Go ready)"; GroupDescription: "Shortcuts:"; Flags: unchecked
 
 [Files]

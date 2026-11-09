@@ -1,9 +1,9 @@
 # =============================================================================
-# Flutter Go — OPTIONAL external distribution hook
+# Flutter Go - OPTIONAL external distribution hook
 # =============================================================================
 # Notifies an external distribution service that a new release artifact exists.
 # This step is DISABLED unless BOTH environment variables are set:
-#   DISTRIBUTION_API_KEY   (secret — never committed)
+#   DISTRIBUTION_API_KEY   (secret - never committed)
 #   DISTRIBUTION_API_URL   (endpoint that accepts the release notification)
 #
 # The hook must NEVER fail a release when unconfigured: it exits 0 with a
@@ -28,7 +28,7 @@ $ApiKey = $env:DISTRIBUTION_API_KEY
 $ApiUrl = $env:DISTRIBUTION_API_URL
 
 if ([string]::IsNullOrWhiteSpace($ApiKey) -or [string]::IsNullOrWhiteSpace($ApiUrl)) {
-    Write-Host 'Distribution hook: DISTRIBUTION_API_KEY / DISTRIBUTION_API_URL not configured — skipping (this is not an error).' -ForegroundColor Yellow
+    Write-Host 'Distribution hook: DISTRIBUTION_API_KEY / DISTRIBUTION_API_URL not configured - skipping (this is not an error).' -ForegroundColor Yellow
     exit 0
 }
 
@@ -60,6 +60,6 @@ try {
     if ($resp) { Write-Host ($resp | ConvertTo-Json -Depth 4) }
     exit 0
 } catch {
-    Write-Error "Distribution hook: request failed — $($_.Exception.Message)"
+    Write-Error "Distribution hook: request failed - $($_.Exception.Message)"
     exit 1
 }

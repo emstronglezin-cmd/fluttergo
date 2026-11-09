@@ -13,7 +13,7 @@ defaults:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Windows: full pipeline — analyze, test, native build, installer packaging.
+  # Windows: full pipeline - analyze, test, native build, installer packaging.
   # ---------------------------------------------------------------------------
   windows:
     name: Windows build & package
@@ -53,7 +53,7 @@ jobs:
           retention-days: 14
 
   # ---------------------------------------------------------------------------
-  # Linux: fast sanity job — same analyze/test/compile pipeline, catches
+  # Linux: fast sanity job - same analyze/test/compile pipeline, catches
   # cross-platform regressions cheaply on every push.
   # ---------------------------------------------------------------------------
   linux-sanity:

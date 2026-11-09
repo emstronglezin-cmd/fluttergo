@@ -1,5 +1,5 @@
 # =============================================================================
-# Flutter Go — Windows packaging script
+# Flutter Go - Windows packaging script
 # =============================================================================
 # Produces:
 #   dist\FlutterGo-Setup-<VERSION>.exe      (Inno Setup installer)

@@ -1,5 +1,5 @@
 # =============================================================================
-# Flutter Go — Windows build script
+# Flutter Go - Windows build script
 # =============================================================================
 # Produces: cli\fluttergo\build\fluttergo.exe  (self-contained native binary)
 #
