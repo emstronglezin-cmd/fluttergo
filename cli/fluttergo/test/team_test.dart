@@ -50,4 +50,26 @@ void main() {
       expect(generateToken(), isNot(generateToken()));
     });
   });
+
+  group('TeeSink', () {
+    test('mirrors writes to the primary sink and the tap', () {
+      final primary = StringBuffer();
+      final tapped = <String>[];
+      final tee = TeeSink(primary, tapped.add);
+      tee.writeln('hello');
+      tee.write('partial');
+      tee.writeln();
+      expect(primary.toString(), 'hello\npartial\n');
+      expect(tapped, ['hello', 'partial', '']);
+    });
+
+    test('writeAll joins with the separator for the tap', () {
+      final primary = StringBuffer();
+      final tapped = <String>[];
+      final tee = TeeSink(primary, tapped.add);
+      tee.writeAll(['a', 'b', 'c'], ',');
+      expect(primary.toString(), 'a,b,c');
+      expect(tapped, ['a,b,c']);
+    });
+  });
 }

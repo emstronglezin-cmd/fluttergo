@@ -21,7 +21,7 @@ void main() {
 
   group('parseVmServiceUri', () {
     test('extracts an http URI from the standard VM Service banner', () {
-      const line = 'A Dart VM Service on iPhone de Lezin is available at: '
+      const line = 'A Dart VM Service on iPhone 15 Pro is available at: '
           'http://127.0.0.1:52341/abc123=/';
       expect(parseVmServiceUri(line), 'http://127.0.0.1:52341/abc123=/');
     });
