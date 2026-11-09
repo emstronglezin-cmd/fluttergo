@@ -4,6 +4,68 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.8.1] - 2026-11-09
+
+### Corrigé — Audit complet (tests + distribution + portail)
+- **`doctor` ne fait plus échouer une machine saine sans macOS** : le check
+  « iOS toolchain » est désormais un **avertissement optionnel** hors macOS
+  (icône ⚠) et ne compte plus comme échec — le script
+  `scripts/verify_installation.ps1` (qui exige `doctor` → exit 0) fonctionne
+  enfin sur un poste Windows/Linux complet. Message iOS corrigé
+  (« not available on *linux/windows* » au lieu de Windows en dur).
+- **`doctor` ne plante plus sur un SDK Android partiel** : `platforms/` ou
+  `build-tools/` absents sont rapportés au lieu de lever une exception ;
+  le comptage d'appareils ADB est protégé par un try/catch.
+- **`findAdb()` cross-plateforme** : le binaire `adb` est correctement
+  détecté sur macOS/Linux (auparavant `adb.exe` en dur → détection SDK
+  cassée hors Windows) ; chemins SDK macOS (`~/Library/Android/sdk`) et
+  Linux (`~/Android/Sdk`) ajoutés.
+- **`fluttergo wifi` vérifie qu'adb répond** avant utilisation (message
+  clair « adb not found » au lieu d'erreurs brutes ou d'un code mort
+  inatteignable).
+- **`fluttergo share`** : seul le chemin exact `/app.apk` sert l'APK
+  (suppression du préfixe trop permissif `/app.apk*`).
+- **Port d'équipe harmonisé** : le serveur d'équipe écoute par défaut sur
+  **8511** (port assumé par `fluttergo join <ip>` sans port) avec repli
+  automatique sur un port libre si 8511 est occupé — le port réel est
+  toujours affiché au démarrage. Auparavant le serveur choisissait un port
+  aléatoire, rendant le port par défaut de `join` incohérent.
+- **Portail web** : `validWebhook()` ne lève plus d'exception quand la
+  signature fournie a une longueur différente de l'HMAC attendu — retour
+  401 propre au lieu d'une 500 (garde `timingSafeEqual` + test dédié).
+- **`release.yml`** : le hook de distribution externe utilisait
+  `secrets.*` dans un `if:` de step — expression invalide (« secrets »
+  n'est pas autorisé dans les conditions) ; remplacé par des `env:` au
+  niveau du job. Workflow de checksums basculé sur `Set-Content`.
+- **CI** : les workflows « pending » (pipeline Windows complet : build +
+  Inno Setup + vérification install/uninstall) sont **activés** dans
+  `.github/workflows/` — l'ancien token ne pouvait pas pousser de
+  workflows, celui-ci en est capable ; la CI Windows + Linux et le job
+  portail (Node 22, `npm ci`, `npm test`, `node --check`) tournent
+  maintenant sur chaque push. `.github/workflows-pending/` et
+  `ACTIVATION.md` supprimés (activation faite).
+- **Dépendances web** : `npm audit fix` — 0 vulnérabilité restante
+  (body-parser DoS, qs DoS).
+
+### Ajouté — Couverture de tests
+- CLI : `test/cli_test.dart` (dispatcher : `--version`, `help`, commande
+  inconnue → exit 64), tests `TeeSink` (miroir stdout/SSE) et
+  `test/team_server_test.dart` (intégration HTTP réelle : `/status` ouvert
+  pour le handshake, 401 sans/avec mauvais token sur `/reload` `/restart`
+  `/push`, `/push` traversant `lib/../` → 400, 404 route inconnue).
+  **47/47 tests Dart verts.**
+- Portail : 1 → **13 tests** (`node --test`) — validation d'inscription
+  (400), doublon (409), mauvais mot de passe (401), `/api/me` sans session
+  (401), webhook sans/avec mauvaise signature en production (401), webhook
+  HMAC valide (200 + activation), idempotence du rejeu de webhook, checkout
+  en mode démo (dev) et 503 `PAYMENT_NOT_CONFIGURED` (production).
+
+### Modifié
+- Version `0.8.1` (`pubspec.yaml`, `lib/src/version.dart`).
+- Hygiène : `.gitignore` couvre `coverage/` ; chemins personnels
+  `C:\Users\…` retirés de `FLUTTER_GO_ETAT_PROJET.md` ; nom propre
+  (« iPhone 15 Pro ») dans `attach_test.dart`.
+
 ## [0.8.0] - 2026-09-02
 
 ### Ajouté — Pipeline de distribution Windows

@@ -30,6 +30,10 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 
 ## Installation
 
+> 📖 Un **manuel complet d'installation et d'utilisation** est disponible dans
+> [docs/MANUEL.md](docs/MANUEL.md) (constat de `doctor`, Wi-Fi, QR code,
+> mode équipe, iPhone, portail Pro, dépannage).
+
 ### Windows (installateur — recommandé)
 
 1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis les

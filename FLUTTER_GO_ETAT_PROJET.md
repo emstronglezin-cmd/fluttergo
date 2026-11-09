@@ -2,10 +2,10 @@
 
 ## Dernière mise à jour
 
-- Date : 2026-09-02
-- Session : 3
-- Phase : Phase Distribution — pipeline Windows (v0.8.0)
-- Statut global : IN_PROGRESS
+- Date : 2026-11-09
+- Session : 4
+- Phase : Maintenance — audit complet + nettoyage + manuel (v0.8.1)
+- Statut global : DONE (audit, corrections, activation CI, manuel généré)
 
 ## Tâche actuelle
 
@@ -242,10 +242,11 @@ Brancher le téléphone Android (activer « Débogage USB ») puis vérifier `ad
 ### Commande éventuelle
 
 ```bash
-cd "C:\Users\lezin\logiciel by planapp\flutter GO\cli\fluttergo"
-.\fluttergo.exe doctor
-cd C:\Users\lezin\AppData\Local\Temp\opencode\demo_app
-& "C:\Users\lezin\logiciel by planapp\flutter GO\cli\fluttergo\fluttergo.exe" run
+cd <chemin-du-dépôt>\cli\fluttergo
+dart pub global activate --source path .
+fluttergo doctor
+cd <chemin-du-projet-demo>
+fluttergo run
 ```
 
 ## Journal des dernières actions
@@ -268,3 +269,24 @@ cd C:\Users\lezin\AppData\Local\Temp\opencode\demo_app
 - Résultat : doctor 6/7 ✓ (iOS ✗ attendu sans macOS) ; Android toolchain opérationnelle ; tests unitaires 3/3.
 - Test : dart analyze, dart test, fluttergo doctor/devices, flutter doctor.
 - Prochaine action : brancher un appareil Android et valider le Hot Reload mobile.
+
+### 2026-11-09 (session 4 — audit complet + nettoyage + manuel)
+- Action : audit complet des tests (CLI + portail web), correction des bugs
+  trouvés, activation réelle des workflows CI/CD, ajout de tests manquants,
+  génération du manuel d'installation et d'utilisation
+  (`docs/MANUEL.md` + `docs/FlutterGo-Manuel.pdf`).
+- Résultat : analyze propre, 47/47 tests Dart, 13/13 tests web,
+  `npm audit` 0 vulnérabilité, `build_cli.sh` de bout en bout OK
+  (binaire 7.4 MB, version 0.8.1 cohérente).
+- Bugs corrigés : `doctor` exigé en exit 0 par `verify_installation.ps1`
+  mais retournait 1 sous Windows (check iOS désormais optionnel) ;
+  crash possible sur SDK Android partiel ; `findAdb()` Windows-only
+  (`adb.exe`) ; `timingSafeEqual` sur buffers de longueurs différentes
+  (500 → 401 propre) ; `secrets.*` interdit dans `if:` de step
+  (release.yml) ; préfixe trop permissif `/app.apk*` dans `share`.
+- CI/CD : `.github/workflows/` contient désormais le pipeline Windows
+  complet + worker Linux + portail ; `workflows-pending/` et
+  `ACTIVATION.md` supprimés ; version bumpée en 0.8.1.
+- Reste à faire côté Windows : tagger `v0.8.1` puis pousser le tag pour
+  déclencher la release installable (le CI Windows doit valider
+  build + Inno Setup + install/uninstall silencieuse).
