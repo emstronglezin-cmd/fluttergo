@@ -74,10 +74,13 @@ Check 'fluttergo help runs' {
 }
 
 Check 'fluttergo doctor runs without crashing' {
-    $output = & $Exe doctor 2>&1 | Out-String
-    # doctor reports missing SDKs with exit 1 on machines without Flutter/Android
-    # (e.g. CI runners) and exit 0 on healthy machines. Both are fine - what we
-    # verify is that it ran and printed its diagnostic report instead of crashing.
+    # doctor writes its failure summary to stderr and exits 1 when required
+    # checks fail (e.g. bare CI runners without Flutter/Android). Under
+    # $ErrorActionPreference='Stop', merging native stderr with 2>&1 raises a
+    # NativeCommandError - so stderr is silenced explicitly (2>$null); stdout
+    # still carries the diagnostic report.
+    $output = & $Exe doctor 2>$null | Out-String
+    # Exit 0 = healthy machine, exit 1 = ran fine but some required checks failed.
     if ($LASTEXITCODE -notin @(0, 1)) { throw "exit code $LASTEXITCODE" }
     if ($output -notmatch 'Flutter Go') { throw 'doctor produced no diagnostic output' }
 }
