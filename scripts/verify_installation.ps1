@@ -75,11 +75,12 @@ Check 'fluttergo help runs' {
 
 Check 'fluttergo doctor runs without crashing' {
     # doctor writes its failure summary to stderr and exits 1 when required
-    # checks fail (e.g. bare CI runners without Flutter/Android). Under
-    # $ErrorActionPreference='Stop', merging native stderr with 2>&1 raises a
-    # NativeCommandError - so stderr is silenced explicitly (2>$null); stdout
-    # still carries the diagnostic report.
-    $output = & $Exe doctor 2>$null | Out-String
+    # checks fail (e.g. bare CI runners without Flutter/Android). We do NOT
+    # redirect stderr in any way: in Windows PowerShell 5.1 ANY redirection
+    # turns native stderr into ErrorRecords (terminating under
+    # $ErrorActionPreference='Stop'). stderr simply passes through to the
+    # console; stdout (the report) is captured.
+    $output = & $Exe doctor | Out-String
     # Exit 0 = healthy machine, exit 1 = ran fine but some required checks failed.
     if ($LASTEXITCODE -notin @(0, 1)) { throw "exit code $LASTEXITCODE" }
     if ($output -notmatch 'Flutter Go') { throw 'doctor produced no diagnostic output' }
