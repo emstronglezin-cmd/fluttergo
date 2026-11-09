@@ -19,7 +19,6 @@ void main() {
         onRestart: () async => restartCalls++,
         preferredPort: 0, // always a free ephemeral port in tests
       );
-      // preferredPort 0 → bind ephemeral directly
       final started = await server.start();
       expect(started, isTrue);
     });
@@ -31,20 +30,23 @@ void main() {
     Uri uri(String path) =>
         Uri.parse('http://127.0.0.1:${server.port}$path');
 
-    Future<HttpClientResponse> get(String path) async {
+    /// Performs one request and returns (statusCode, body).
+    /// The client is kept open until the body is fully read.
+    Future<(int, String)> request(
+      String method,
+      String path, {
+      Map<String, String>? headers,
+    }) async {
       final client = HttpClient();
-      final req = await client.getUrl(uri(path));
-      final res = await req.close();
-      client.close(force: true);
-      return res;
-    }
-
-    Future<HttpClientResponse> post(String path) async {
-      final client = HttpClient();
-      final req = await client.postUrl(uri(path));
-      final res = await req.close();
-      client.close(force: true);
-      return res;
+      try {
+        final req = await client.openUrl(method, uri(path));
+        headers?.forEach(req.headers.set);
+        final res = await req.close();
+        final body = await res.transform(utf8.decoder).join();
+        return (res.statusCode, body);
+      } finally {
+        client.close(force: true);
+      }
     }
 
     test('starts on a port and reports isRunning', () async {
@@ -53,49 +55,51 @@ void main() {
     });
 
     test('/status is readable without token (join handshake)', () async {
-      final res = await get('/status');
-      expect(res.statusCode, 200);
-      final body = jsonDecode(await res.transform(utf8.decoder).join())
-          as Map<String, dynamic>;
-      expect(body['service'], 'fluttergo-team');
+      final (status, body) = await request('GET', '/status');
+      expect(status, 200);
+      final decoded = jsonDecode(body) as Map<String, dynamic>;
+      expect(decoded['service'], 'fluttergo-team');
     });
 
     test('/reload without token is 401 and does not fire', () async {
-      final res = await post('/reload');
-      expect(res.statusCode, 401);
+      final (status, _) = await request('POST', '/reload');
+      expect(status, 401);
       expect(reloadCalls, 0);
     });
 
     test('/reload with the wrong token is 401 and does not fire', () async {
-      final res = await post('/reload?token=wrong-token');
-      expect(res.statusCode, 401);
+      final (status, _) = await request('POST', '/reload?token=wrong-token');
+      expect(status, 401);
       expect(reloadCalls, 0);
     });
 
     test('/reload with the right token triggers onReload', () async {
-      final res = await post('/reload?token=${server.token}');
-      expect(res.statusCode, 200);
+      final (status, _) = await request('POST', '/reload?token=${server.token}');
+      expect(status, 200);
       expect(reloadCalls, 1);
     });
 
     test('/restart with an x-token header triggers onRestart', () async {
-      final client = HttpClient();
-      final req = await client.postUrl(uri('/restart'));
-      req.headers.set('x-token', server.token);
-      final res = await req.close();
-      expect(res.statusCode, 200);
+      final (status, _) = await request(
+        'POST',
+        '/restart',
+        headers: {'x-token': server.token},
+      );
+      expect(status, 200);
       expect(restartCalls, 1);
-      client.close(force: true);
     });
 
     test('/push rejects paths outside lib/ (400)', () async {
-      final res = await post('/push?path=lib/../secret.txt&token=${server.token}');
-      expect(res.statusCode, 400);
+      final (status, _) = await request(
+        'POST',
+        '/push?path=lib/../secret.txt&token=${server.token}',
+      );
+      expect(status, 400);
     });
 
     test('unknown route returns 404', () async {
-      final res = await get('/nope?token=${server.token}');
-      expect(res.statusCode, 404);
+      final (status, _) = await request('GET', '/nope?token=${server.token}');
+      expect(status, 404);
     });
   });
 }
