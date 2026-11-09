@@ -73,10 +73,13 @@ Check 'fluttergo help runs' {
     if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
 }
 
-Check 'fluttergo doctor runs (diagnostics may report missing SDKs - that is OK)' {
-    & $Exe doctor | Out-Null
-    # doctor returns 0 even with failed checks; it must simply not crash.
-    if ($LASTEXITCODE -ne 0) { throw "exit code $LASTEXITCODE" }
+Check 'fluttergo doctor runs without crashing' {
+    $output = & $Exe doctor 2>&1 | Out-String
+    # doctor reports missing SDKs with exit 1 on machines without Flutter/Android
+    # (e.g. CI runners) and exit 0 on healthy machines. Both are fine — what we
+    # verify is that it ran and printed its diagnostic report instead of crashing.
+    if ($LASTEXITCODE -notin @(0, 1)) { throw "exit code $LASTEXITCODE" }
+    if ($output -notmatch 'Flutter Go') { throw 'doctor produced no diagnostic output' }
 }
 
 Check 'binary works from a directory OUTSIDE the repository' {
