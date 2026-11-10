@@ -101,5 +101,34 @@ void main() {
       final (status, _) = await request('GET', '/nope?token=${server.token}');
       expect(status, 404);
     });
+
+    test('broadcast reaches connected /events subscribers (SSE)', () async {
+      final client = HttpClient();
+      final req = await client.getUrl(uri('/events?token=${server.token}'));
+      final res = await req.close();
+      expect(res.statusCode, 200);
+      expect(res.headers.contentType?.mimeType, 'text/event-stream');
+
+      final lines = <String>[];
+      final sub = res
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(lines.add);
+      // Let the server register the subscriber before broadcasting.
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      server.broadcast('hello-team');
+      final deadline = DateTime.now().add(const Duration(seconds: 3));
+      while (!lines.any((l) => l.startsWith('data: ')) &&
+          DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      await sub.cancel();
+      client.close(force: true);
+      final dataLine = lines.firstWhere(
+        (l) => l.startsWith('data: '),
+        orElse: () => '',
+      );
+      expect(dataLine, contains('hello-team'));
+    });
   });
 }

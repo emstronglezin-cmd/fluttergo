@@ -1,7 +1,8 @@
 # Flutter Go — Manuel d'installation et d'utilisation
 
 **Version du document :** alignée sur Flutter Go **v0.8.1** (2026-11-09)
-**Dépôt :** https://github.com/emstronglezin-cmd/fluttergo
+**Dépôt :** https://github.com/emstronglezin-cmd/fluttergo (privé — accès sur invitation)
+**Site public / téléchargement :** https://emstronglezin-cmd.github.io/fluttergo-site/
 **Licence :** MIT — gratuit, utilisable et modifiable librement
 
 ---
@@ -67,8 +68,10 @@ manipuler les données bancaires.
 
 ### 3.1 Windows — installateur (recommandé)
 
-1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis les
-   [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases).
+1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis le
+   [site Flutter Go](https://emstronglezin-cmd.github.io/fluttergo-site/)
+   (accès public ; ou, en tant que collaborateur, depuis les
+   [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases)).
 2. Double-cliquez sur l'installateur. Aucune élévation administrateur n'est
    nécessaire (installation **par utilisateur** dans
    `%LOCALAPPDATA%\Programs\FlutterGo`).
@@ -100,7 +103,7 @@ fluttergo doctor
 | `[FAIL] Flutter SDK not found` | Installez le [SDK Flutter](https://docs.flutter.dev/get-started/install/windows) et assurez-vous que `flutter` est dans le PATH. |
 | `[FAIL] Android SDK` | Installez Android Studio (ou les command-line tools), puis `flutter config --android-sdk <chemin>` et `ANDROID_HOME`. |
 | ADB indisponible / 0 appareil | Câble + « Débogage USB » ; `adb devices` doit lister le téléphone. Vous pouvez pointer un adb précis via `FLUTTERGO_ADB`. |
-| SmartScreen bloque l'installateur | L'exécutable n'est pas signé EV : « Informations complémentaires » → « Exécuter quand même ». Vérifiez le SHA256 publié dans `SHA256SUMS.txt` sur la page de la release. |
+| SmartScreen bloque l'installateur | L'exécutable n'est pas signé EV : « Informations complémentaires » → « Exécuter quand même ». Vérifiez le SHA256 publié dans `SHA256SUMS.txt` sur le site et sur la page de la release. |
 
 ### 3.2 macOS / Linux — depuis les sources
 

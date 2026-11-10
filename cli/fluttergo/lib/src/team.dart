@@ -115,7 +115,11 @@ class TeamServer {
     if (_subscribers.isEmpty || line.trim().isEmpty) return;
     for (final response in Set.of(_subscribers)) {
       try {
+        // SSE frames must reach the client immediately: dart:io buffers
+        // response.write() until the buffer fills unless we flush.
         response.write('data: ${jsonEncode(line)}\n\n');
+        unawaited(response.flush().then((_) {},
+            onError: (_) => _subscribers.remove(response)));
       } catch (_) {
         _subscribers.remove(response);
       }
@@ -164,8 +168,12 @@ class TeamServer {
             ContentType('text', 'event-stream', charset: 'utf-8');
         response.headers.set('Cache-Control', 'no-cache');
         response.headers.set('Connection', 'keep-alive');
+        // Required for SSE: with the default bufferOutput enabled, dart:io
+        // never emits the chunks, even after flush().
+        response.bufferOutput = false;
         _subscribers.add(response);
         response.write(': connected\n\n');
+        await response.flush();
         // Keep the response open; removed when the client disconnects.
         unawaited(response.done.then((_) => _subscribers.remove(response)));
       case '/push':

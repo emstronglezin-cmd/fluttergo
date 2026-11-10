@@ -226,3 +226,51 @@ test('production webhook accepts a valid HMAC signature and activates the subscr
   const me = await request(prodPort, '/api/me', { headers: { cookie } });
   assert.equal(me.body.user.subscriptionStatus, 'active');
 });
+
+test('logout invalidates the session server-side', async () => {
+  const registered = await postJson(port, '/api/auth/register', {
+    email: 'logout@example.com',
+    password: 'password-123'
+  });
+  const cookie = registered.headers.get('set-cookie').split(';')[0];
+  const before = await request(port, '/api/me', { headers: { cookie } });
+  assert.equal(before.status, 200);
+
+  const out = await request(port, '/api/auth/logout', {
+    method: 'POST',
+    headers: { cookie }
+  });
+  assert.equal(out.status, 204);
+
+  const after = await request(port, '/api/me', { headers: { cookie } });
+  assert.equal(after.status, 401);
+});
+
+test('webhook with status payment_failed marks the subscription', async () => {
+  const registered = await postJson(port, '/api/auth/register', {
+    email: 'failing@example.com',
+    password: 'password-123'
+  });
+  const cookie = registered.headers.get('set-cookie').split(';')[0];
+  const webhook = await postJson(port, '/api/webhooks/saspay', {
+    id: 'evt-fail-1',
+    email: 'failing@example.com',
+    status: 'payment_failed'
+  });
+  assert.equal(webhook.status, 200);
+  const me = await request(port, '/api/me', { headers: { cookie } });
+  assert.equal(me.body.user.subscriptionStatus, 'payment_failed');
+});
+
+test('the static landing page is served at /', async () => {
+  const res = await fetch(`http://localhost:${port}/`);
+  const body = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') || '', /html/);
+  assert.match(body, /Flutter Go/);
+});
+
+test('checkout without a session cookie is 401', async () => {
+  const res = await postJson(port, '/api/billing/checkout', {});
+  assert.equal(res.status, 401);
+});

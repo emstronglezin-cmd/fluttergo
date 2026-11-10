@@ -33,6 +33,16 @@ versionnement sémantique.
 - **Portail web** : `validWebhook()` ne lève plus d'exception quand la
   signature fournie a une longueur différente de l'HMAC attendu — retour
   401 propre au lieu d'une 500 (garde `timingSafeEqual` + test dédié).
+- **Mode équipe — SSE réellement temps réel** : `dart:io` n'émet jamais
+  les chunks d'une réponse SSE tant que `bufferOutput` reste à la valeur par
+  défaut, même avec `flush()` — les coéquipiers ne recevaient **aucun**
+  événement (logs live, notifications de push/reload). Corrigé
+  (`bufferOutput = false` + `flush()` après chaque frame) ; test
+  d'intégration SSE ajouté.
+- **`fluttergo join --watch`** : le snapshot initial de `lib/` est désormais
+  pris **au démarrage du watcher** au lieu d'attendre le premier
+  `scanChanges()` — auparavant TOUS les fichiers `lib/` étaient poussés vers
+  l'hôte comme « modifiés » au premier scan.
 - **`release.yml`** : le hook de distribution externe utilisait
   `secrets.*` dans un `if:` de step — expression invalide (« secrets »
   n'est pas autorisé dans les conditions) ; remplacé par des `env:` au
@@ -52,13 +62,20 @@ versionnement sémantique.
   inconnue → exit 64), tests `TeeSink` (miroir stdout/SSE) et
   `test/team_server_test.dart` (intégration HTTP réelle : `/status` ouvert
   pour le handshake, 401 sans/avec mauvais token sur `/reload` `/restart`
-  `/push`, `/push` traversant `lib/../` → 400, 404 route inconnue).
-  **47/47 tests Dart verts.**
-- Portail : 1 → **13 tests** (`node --test`) — validation d'inscription
+  `/push` traversant `lib/../` → 400, 404 route inconnue,
+  broadcast SSE reçu par un abonné `/events` connecté),
+  `test/environment_test.dart` (`checkCommand` succès/échec sans exception,
+  drapeau `optional`, `findAdb` non vide) et `test/join_test.dart`
+  (`LocalLibWatcher` : baseline au démarrage, chemins relatifs `lib/`,
+  séparateurs `/`, vrais changements détectés).
+  **56/56 tests Dart verts.**
+- Portail : 1 → **17 tests** (`node --test`) — validation d'inscription
   (400), doublon (409), mauvais mot de passe (401), `/api/me` sans session
   (401), webhook sans/avec mauvaise signature en production (401), webhook
   HMAC valide (200 + activation), idempotence du rejeu de webhook, checkout
-  en mode démo (dev) et 503 `PAYMENT_NOT_CONFIGURED` (production).
+  en mode démo (dev) et 503 `PAYMENT_NOT_CONFIGURED` (production),
+  déconnexion (204 puis /api/me → 401), webhook `payment_failed`,
+  page d'accueil servie en 200, checkout sans cookie (401).
 
 ### Modifié
 - Version `0.8.1` (`pubspec.yaml`, `lib/src/version.dart`).

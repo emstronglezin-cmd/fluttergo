@@ -30,14 +30,20 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 
 ## Installation
 
+> 📥 **Téléchargement public** : l'installateur Windows officiel est disponible
+> sur le site Flutter Go — <https://emstronglezin-cmd.github.io/fluttergo-site/>
+> (avec sommes de contrôle SHA-256 et le manuel PDF).
+
 > 📖 Un **manuel complet d'installation et d'utilisation** est disponible dans
 > [docs/MANUEL.md](docs/MANUEL.md) (constat de `doctor`, Wi-Fi, QR code,
 > mode équipe, iPhone, portail Pro, dépannage).
 
 ### Windows (installateur — recommandé)
 
-1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis les
-   [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases)
+1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis le
+   [site Flutter Go](https://emstronglezin-cmd.github.io/fluttergo-site/)
+   (ou, en tant que collaborateur, depuis les
+   [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases))
 2. Double-cliquez sur l'installateur
 3. Laissez cochée l'option **« Add Flutter Go to PATH »** (recommandé)
 4. Terminez l'installation

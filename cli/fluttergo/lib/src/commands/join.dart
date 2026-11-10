@@ -93,7 +93,11 @@ class TeamClient {
 
 /// Watches a local lib/ directory and reports changed files.
 class LocalLibWatcher {
-  LocalLibWatcher(this.libDir);
+  LocalLibWatcher(this.libDir) {
+    // Prime the baseline so the first scanChanges() reports only files
+    // that change AFTER startup (previously every file was reported).
+    _snapshot = _scan();
+  }
 
   final Directory libDir;
   Set<String> _snapshot = {};
