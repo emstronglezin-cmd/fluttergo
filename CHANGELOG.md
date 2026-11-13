@@ -4,6 +4,24 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.8.2] - 2026-11-13
+
+### Modifié — Installateur : tout est automatique
+- **Le PATH n'est plus une option à cocher** : `FlutterGo-Setup-<v>.exe`
+  ajoute **toujours** le dossier d'installation au PATH **utilisateur**
+  (`HKCU\Environment`, jamais le PATH système), sans doublons, immédiatement
+  après l'installation — aucune case à cocher, aucune configuration manuelle.
+  (Auparavant : tâche « Add Flutter Go to PATH » cochée par défaut mais
+  désactivable.)
+- Raccourci **Menu Démarrer** créé par défaut (toujours décochable).
+- Fin du support du paramètre `/TASKS=addtopath` (supprimé) :
+  `scripts/verify_installation.ps1` fait désormais une installation silencieuse
+  standard, le PATH étant automatique — ASCII strict conservé.
+- Message final de l'installateur : « Flutter Go is ready » + rappel qu'un
+  **nouveau** terminal est requis (les terminaux ouverts gardent l'ancien PATH).
+- Version `0.8.2` (`pubspec.yaml`, `lib/src/version.dart`). Le CLI lui-même
+  est identique à 0.8.1 — la différence est dans l'installateur et la doc.
+
 ## [0.8.1] - 2026-11-09
 
 ### Corrigé — Audit complet (tests + distribution + portail)

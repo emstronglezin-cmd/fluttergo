@@ -45,7 +45,8 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
    (ou, en tant que collaborateur, depuis les
    [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases))
 2. Double-cliquez sur l'installateur
-3. Laissez cochée l'option **« Add Flutter Go to PATH »** (recommandé)
+3. **Rien à choisir** — l'installateur ajoute automatiquement `fluttergo` au PATH
+   utilisateur et crée un raccourci Menu Démarrer (décochable)
 4. Terminez l'installation
 5. **Ouvrez un NOUVEAU terminal** (PowerShell, CMD ou Windows Terminal)
 6. Vérifiez :
@@ -59,12 +60,11 @@ Détails de l'installateur :
 
 - Installation **par utilisateur** dans `%LOCALAPPDATA%\Programs\FlutterGo`
   — **aucun droit administrateur requis**
-- L'option PATH modifie uniquement le **PATH utilisateur** (jamais le PATH système),
+- Le PATH **utilisateur** est modifié automatiquement (jamais le PATH système),
   sans créer de doublons
 - Entrée de désinstallation propre dans « Applications installées » de Windows
   (la désinstallation retire aussi l'entrée PATH ajoutée)
-- Si vous refusez l'option PATH, Flutter Go reste utilisable via son chemin
-  complet : `%LOCALAPPDATA%\Programs\FlutterGo\fluttergo.exe`
+- Si le PATH n'est pas pris en compte dans un terminal déjà ouvert, ouvrez-en un nouveau
 
 Une archive portable `FlutterGo-Portable-<version>.zip` (juste `fluttergo.exe`,
 aucun installateur) est aussi publiée à chaque release.
@@ -73,7 +73,7 @@ aucun installateur) est aussi publiée à chaque release.
 
 | Problème | Solution |
 |---|---|
-| `fluttergo : commande introuvable` | Ouvrez un **nouveau** terminal : les terminaux déjà ouverts ne voient pas le PATH mis à jour. Vérifiez aussi que l'option « Add Flutter Go to PATH » était cochée à l'installation (sinon relancez l'installateur). |
+| `fluttergo : commande introuvable` | Ouvrez un **nouveau** terminal : les terminaux déjà ouverts ne voient pas le PATH mis à jour. Sinon, relancez l'installateur : l'ajout au PATH utilisateur est automatique et idempotent. |
 | PATH toujours pas pris en compte | Déconnectez/reconnectez votre session Windows, ou vérifiez `HKCU\Environment\Path` (doit contenir `%LOCALAPPDATA%\Programs\FlutterGo`). |
 | `[FAIL] Flutter SDK not found` dans `fluttergo doctor` | Installez le [SDK Flutter](https://docs.flutter.dev/get-started/install/windows) et assurez-vous que `flutter` est sur votre PATH. Flutter Go pilote le SDK officiel, il ne le remplace pas. |
 | `[FAIL] Android SDK` | Installez Android Studio (ou les command-line tools), puis `flutter config --android-sdk <chemin>` et définissez `ANDROID_HOME`. |

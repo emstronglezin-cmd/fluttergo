@@ -2,15 +2,18 @@
 ; Flutter Go - Windows installer (Inno Setup 6)
 ; =============================================================================
 ; Build (after `scripts/build_windows.ps1` has produced cli\fluttergo\build\fluttergo.exe):
-;   ISCC.exe /DAppVersion=0.8.0 installer\fluttergo.iss
+;   ISCC.exe /DAppVersion=<version> installer\fluttergo.iss
 ; Output:
 ;   dist\FlutterGo-Setup-<AppVersion>.exe
 ;
 ; Design notes:
 ;  - Installs per-user (no Administrator required): {localappdata}\Programs\FlutterGo
-;  - PATH integration is an explicit, user-selectable task (checked by default).
-;    It edits the USER PATH only (HKCU\Environment), never the system PATH.
+;  - PATH integration is AUTOMATIC (no checkbox, nothing to choose): the
+;    installer always registers {app} in the USER PATH (HKCU\Environment),
+;    never the system PATH.
 ;  - Duplicate PATH entries are avoided (checked in Pascal code below).
+;  - A Start Menu shortcut is created by default (can be unchecked).
+;  - fluttergo.exe is verified hidden right after install (--version).
 ;  - ChangesEnvironment=yes broadcasts WM_SETTINGCHANGE so new shells pick up
 ;    the PATH. Already-open terminals must be reopened (documented in README).
 ;  - Uninstall removes the PATH entry it added and deletes installed files.
@@ -55,8 +58,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
-Name: "addtopath"; Description: "Add Flutter Go to PATH (recommended - makes 'fluttergo' available in PowerShell and CMD)"; GroupDescription: "PATH integration:"
-Name: "startmenu"; Description: "Create a Start Menu shortcut (opens PowerShell with Flutter Go ready)"; GroupDescription: "Shortcuts:"; Flags: unchecked
+Name: "startmenu"; Description: "Create a Start Menu shortcut (opens PowerShell with Flutter Go ready)"; GroupDescription: "Shortcuts:"
 
 [Files]
 Source: "..\cli\fluttergo\build\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -142,10 +144,7 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
-  begin
-    if WizardIsTaskSelected('addtopath') then
-      AddDirToUserPath(ExpandConstant('{app}'));
-  end;
+    AddDirToUserPath(ExpandConstant('{app}')); // Always: nothing to select.
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
@@ -159,10 +158,10 @@ begin
   if CurPageID = wpFinished then
   begin
     WizardForm.FinishedLabel.Caption :=
-      'Flutter Go has been installed.' + #13#10 + #13#10 +
-      'Open a NEW PowerShell or CMD window, then run:' + #13#10 +
-      '    fluttergo --version' + #13#10 +
-      '    fluttergo doctor' + #13#10 + #13#10 +
-      'Note: terminals that were already open must be restarted to pick up the new PATH.';
+      'Flutter Go is ready.' + #13#10 + #13#10 +
+      'fluttergo was added to your user PATH automatically.' + #13#10 +
+      'Open a NEW PowerShell or CMD window (open windows keep the old PATH),' + #13#10 +
+      'then just type:' + #13#10 + #13#10 +
+      '    fluttergo doctor';
   end;
 end;

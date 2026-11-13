@@ -37,9 +37,9 @@ function Check($name, [scriptblock]$block) {
 if ($Artifact) {
     if (-not (Test-Path $Artifact)) { Write-Error "Artifact not found: $Artifact"; exit 1 }
     Write-Host "==> Silent install: $Artifact" -ForegroundColor Cyan
-    # /TASKS="addtopath" exercises the PATH integration code path.
+    # PATH integration is automatic (no task to select) - plain silent install.
     $p = Start-Process -FilePath (Resolve-Path $Artifact) `
-        -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=addtopath' `
+        -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' `
         -Wait -PassThru
     if ($p.ExitCode -ne 0) { Write-Error "Installer exited with code $($p.ExitCode)"; exit 1 }
     Write-Host '==> Install finished' -ForegroundColor Cyan
@@ -97,7 +97,7 @@ Check 'binary works from a directory OUTSIDE the repository' {
 Check 'user PATH contains the install dir (registry - visible to NEW shells)' {
     $userPath = (Get-ItemProperty -Path 'HKCU:\Environment' -Name Path -ErrorAction SilentlyContinue).Path
     if (-not $userPath -or ($userPath -notlike "*$InstallDir*")) {
-        throw "install dir not in HKCU\Environment\Path (did you select the 'Add to PATH' task?)"
+        throw 'install dir not in HKCU\Environment\Path (automatic PATH integration failed)'
     }
 }
 

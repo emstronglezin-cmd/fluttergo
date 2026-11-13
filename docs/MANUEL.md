@@ -1,6 +1,6 @@
 # Flutter Go — Manuel d'installation et d'utilisation
 
-**Version du document :** alignée sur Flutter Go **v0.8.1** (2026-11-09)
+**Version du document :** alignée sur Flutter Go **v0.8.2** (2026-11-13)
 **Dépôt :** https://github.com/emstronglezin-cmd/fluttergo (privé — accès sur invitation)
 **Site public / téléchargement :** https://emstronglezin-cmd.github.io/fluttergo-site/
 **Licence :** MIT — gratuit, utilisable et modifiable librement
@@ -75,9 +75,10 @@ manipuler les données bancaires.
 2. Double-cliquez sur l'installateur. Aucune élévation administrateur n'est
    nécessaire (installation **par utilisateur** dans
    `%LOCALAPPDATA%\Programs\FlutterGo`).
-3. Laissez cochée l'option **« Add Flutter Go to PATH »** (recommandé).
-   Elle ne modifie que le PATH **utilisateur**, jamais le PATH système, sans
-   créer de doublons.
+3. **Rien à choisir** : l'installateur ajoute **automatiquement** `fluttergo`
+   au PATH **utilisateur** (jamais au PATH système, sans créer de doublons),
+   crée un raccourci Menu Démarrer (décochable) et vérifie l'installation
+   en arrière-plan. Aucune option obligatoire — tout est configuré.
 4. Terminez l'installation, puis **ouvrez un NOUVEAU terminal**
    (PowerShell, CMD ou Windows Terminal).
 5. Vérifiez :
@@ -98,7 +99,7 @@ fluttergo doctor
 
 | Problème | Solution |
 |---|---|
-| `fluttergo : commande introuvable` | Ouvrez un **nouveau** terminal. Sinon vérifiez que l'option PATH était cochée (ou relancez l'installateur). |
+| `fluttergo : commande introuvable` | Ouvrez un **nouveau** terminal (les terminaux déjà ouverts gardent l'ancien PATH). Si le problème persiste, vérifiez `HKCU\Environment\Path` et relancez l'installateur (l'ajout PATH est automatique et idempotent). |
 | PATH toujours ignoré | Déconnectez/reconnectez votre session, ou vérifiez `HKCU\Environment\Path` (doit contenir `%LOCALAPPDATA%\Programs\FlutterGo`). |
 | `[FAIL] Flutter SDK not found` | Installez le [SDK Flutter](https://docs.flutter.dev/get-started/install/windows) et assurez-vous que `flutter` est dans le PATH. |
 | `[FAIL] Android SDK` | Installez Android Studio (ou les command-line tools), puis `flutter config --android-sdk <chemin>` et `ANDROID_HOME`. |
@@ -120,7 +121,7 @@ La commande `fluttergo` est alors dans `~/.pub-cache/bin` — ajoutez-le au PATH
 ### 3.3 Vérification après installation
 
 ```bash
-fluttergo --version     # ex. « Flutter Go CLI 0.8.1 »
+fluttergo --version     # ex. « Flutter Go CLI 0.8.2 »
 fluttergo doctor        # diagnostic complet
 ```
 
@@ -357,7 +358,7 @@ exige un nouveau build signé → retour ponctuel sur le Mac ; compte Apple
 
 ```bash
 fluttergo help        # idem --help / -h
-fluttergo --version   # ex. Flutter Go CLI 0.8.1
+fluttergo --version   # ex. Flutter Go CLI 0.8.2
 ```
 
 ---
@@ -487,7 +488,7 @@ Keep-a-Changelog.
 ### 7.4 Release (mainteneurs)
 
 ```bash
-git tag v0.8.1 && git push origin v0.8.1
+git tag v0.8.2 && git push origin v0.8.2
 ```
 
 Le workflow `release.yml` : vérifie tag ↔ pubspec, rebuild, re-teste,

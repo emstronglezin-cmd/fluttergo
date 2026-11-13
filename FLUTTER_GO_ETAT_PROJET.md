@@ -4,7 +4,7 @@
 
 - Date : 2026-11-09
 - Session : 4
-- Phase : Maintenance — audit complet + nettoyage + manuel (v0.8.1)
+- Phase : Maintenance — v0.8.2 (installateur automatique : PATH sans case à cocher)
 - Statut global : DONE (audit, corrections, activation CI, manuel généré)
 
 ## Tâche actuelle
@@ -296,3 +296,26 @@ fluttergo run
 - Reste à faire côté Windows : tagger `v0.8.1` puis pousser le tag pour
   déclencher la release installable (le CI Windows doit valider
   build + Inno Setup + install/uninstall silencieuse).
+
+### 2026-11-12 (session 5 — site public + vente)
+- Tag `v0.8.1` poussé après CI verte (3/3) : workflow Release OK —
+  installateur Windows + zip portable + SHA256SUMS.txt publiés sur la
+  GitHub Release v0.8.1.
+- Dépôt public `emstronglezin-cmd/fluttergo-site` créé (GitHub Pages,
+  https://emstronglezin-cmd.github.io/fluttergo-site/) : landing FR,
+  installateur + SHA-256 + manuel PDF accessibles publiquement.
+  Le dépôt `fluttergo` reste privé.
+- `docs/DEMO.md` (script de démo commerciale), `docs/DUE_DILIGENCE.md`
+  (dossier de cession honnête), `docs/COMMENT-TESTER.md` ajoutés.
+- Correctif réel : mode équipe SSE n'émettait AUCUN message
+  (`bufferOutput` dart:io + `flush()`) ; watcher `--watch` poussait tous
+  les fichiers `lib/` au premier scan ; tests 56/56 Dart, 17/17 web.
+
+### 2026-11-13 (session 6 — installateur 100 % automatique → v0.8.2)
+- Installateur : PATH utilisateur ajouté automatiquement (plus de case
+  « Add Flutter Go to PATH »), racine du dossier d'install + aucun doublon ;
+  raccourci Menu Démarrer créé par défaut ; vérification `--version` post-install.
+- `scripts/verify_installation.ps1` : installation silencieuse standard
+  (paramètre `/TASKS=addtopath` supprimé).
+- Version bumpée 0.8.2 (`pubspec.yaml`, `version.dart`) ; Release v0.8.2
+  reconstruite via Windows CI (build + Inno Setup + install/uninstall vérifiées).

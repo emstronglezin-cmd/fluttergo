@@ -76,7 +76,7 @@ mêmes sources et le même SDK sont utilisés.
 Site : <https://emstronglezin-cmd.github.io/fluttergo-site/>
 
 ```powershell
-certutil -hashfile FlutterGo-Setup-0.8.1.exe SHA256
+certutil -hashfile FlutterGo-Setup-0.8.2.exe SHA256
 # comparer avec la valeur publiée dans SHA256SUMS.txt
 ```
 
@@ -87,7 +87,7 @@ Onglet **Actions** du dépôt `emstronglezin-cmd/fluttergo` :
 - workflow **CI** — 3 jobs : *Windows build & package* (build + Inno Setup +
   install/vérification/désinstallation silencieuse), *Linux sanity*,
   *Membership portal* (`npm ci`, `npm test`, `node --check`).
-- workflow **Release** — se déclenche sur un tag `v*` (ex. `v0.8.1`) :
+- workflow **Release** — se déclenche sur un tag `v*` (ex. `v0.8.2`) :
   vérifie que tag == version `pubspec.yaml`, rebuild, re-tests, SHA256,
   publie la Release avec les binaires.
 
