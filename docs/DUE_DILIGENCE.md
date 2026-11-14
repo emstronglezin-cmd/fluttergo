@@ -74,6 +74,11 @@ Actifs **hors périmètre** sauf accord explicite : comptes SasPay, domaine
    (choix de confidentialité) → mesures de téléchargements uniquement via
    compteurs GitHub (quand actifs) ou server logs du site.
 6. **pub.dev** : `publish_to: none` — publication non planifiée à ce jour.
+7. **Aucune interface graphique n'existe** : `fluttergo` est une CLI. Une
+   GUI (Flutter for Windows) est **planifiée** au roadmap v0.9.0 —
+   spec : `docs/GUI-FLUTTER-DESKTOP.md`. Effort estimé 6–9 jours-homme.
+   Ne pas valoriser un actif inexistant ; c'est un upside post-cession
+   potentiel, pas un produit.
 
 ## 5. Métriques commerciales (à renseigner)
 

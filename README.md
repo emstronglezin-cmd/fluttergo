@@ -217,6 +217,7 @@ Le watcher surveille vos fichiers `.dart`, envoie les commandes
 - [x] Installation depuis un QR code (`fluttergo share`)
 - [x] Multi-appareils simultanés (`fluttergo run --all`)
 - [x] Mode attach iPhone depuis Windows (`fluttergo attach`)
+- [ ] **Interface graphique** Flutter Desktop pour Windows — spec : [docs/GUI-FLUTTER-DESKTOP.md](docs/GUI-FLUTTER-DESKTOP.md) (roadmap **v0.9.0**, non livrée — le CLI reste le seul outil installable en 0.8.x)
 - [ ] Validation réelle de la boucle iPhone ↔ Windows sur matériel Apple
 - [ ] Hot Reload sans fil sur l'APK partagé (rechargement à distance)
 - [ ] Logs enrichis (filtres, recherche)

@@ -319,3 +319,13 @@ fluttergo run
   (paramètre `/TASKS=addtopath` supprimé).
 - Version bumpée 0.8.2 (`pubspec.yaml`, `version.dart`) ; Release v0.8.2
   reconstruite via Windows CI (build + Inno Setup + install/uninstall vérifiées).
+
+### 2026-11-13 (session 7 — GUI planifiée, pas livrée)
+- Demande propriétaire : interface graphique Flutter for Windows pilotant
+  le CLI (boutons au lieu de commandes). Choix actés : GUI Flutter desktop,
+  périmètre complet (doctor/run/wifi/share/equipe/attach), livraison
+  post-lancement/cession (v0.9.0).
+- `docs/GUI-FLUTTER-DESKTOP.md` : spec complète (architecture, écrans,
+  packaging Inno Setup, tests, jalons ; P0 = drapeau `--json` du CLI ;
+  effort estimé 6–9 jours-homme). README (roadmap) et DUE_DILIGENCE
+  (actif inexistant — upside seulement) mis à jour en conséquence.
