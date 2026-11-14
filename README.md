@@ -8,6 +8,11 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 
 ## Fonctionnalités
 
+- 🖥️ **Flutter Go Desktop (Windows)** — une app graphique dédiée aux
+  débutants : diagnostic visuel (feux tricolores), détection USB/sans fil
+  guidée, lancement de projet avec **Hot Reload / Hot Restart** toujours
+  accessibles, partage APK par **QR code**, collaboration en équipe,
+  console intégrée — le tout piloté par le **vrai CLI** (`gui/`)
 - `fluttergo doctor` — diagnostic complet de votre environnement
   (Flutter, Dart, ADB, Android SDK, licences, toolchain iOS)
 - `fluttergo devices` — liste vos appareils connectés (mobiles, Chrome, Edge…)
@@ -28,6 +33,32 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
   connecte à une app déjà installée sur l'appareil (une seule fois depuis
   macOS) et pilote Hot Reload directement depuis Windows, par Wi-Fi 📡
 
+## Flutter Go Desktop (Windows)
+
+Depuis **0.9.0**, l'installateur contient aussi **Flutter Go Desktop** —
+l'application graphique pour débutants (`gui/`, Flutter for Windows).
+Double-cliquez sur « Flutter Go Desktop » (Menu Démarrer / Bureau) : le
+même moteur que le CLI, en boutons.
+
+| Écran | Ce qu'il fait (via le CLI) |
+|---|---|
+| Tableau de bord | Vue d'ensemble : diagnostic, appareils, raccourcis |
+| Diagnostic | `fluttergo doctor --json` → feux vert/orange/rouge + actions correctives |
+| Appareils | `fluttergo devices --json` (adb) — jamais d'appareil inventé |
+| Projet Flutter | choisir un dossier → valider → `flutter pub get` → cibles → run |
+| Connexion USB | parcours guidé câble + détection automatique |
+| Connexion sans fil | même réseau Wi-Fi ; Android 11+ (code d'appairage) ou TCP/IP 5555 |
+| Partage APK | build + serveur local + **QR code** (IP LAN réelle) |
+| Collaboration | `host` / `join` — session d'équipe sur le même appareil |
+| Console | logs temps réel (info / avert. / erreur), copier/effacer |
+| Paramètres | (re)détection du CLI, chemin manuel, à propos |
+
+Notes honnêtes : la GUI est **Windows-only** ; iOS depuis Windows reste
+limité par Apple (build/sign exigent macOS — seule la connexion « attach »
+à une app déjà installée fonctionne depuis Windows). La GUI orchestre le
+CLI ; elle ne le remplace pas (`fluttergo` reste utilisable seul).
+Développement : `docs/GUI-FLUTTER-DESKTOP.md`.
+
 ## Installation
 
 > 📥 **Téléchargement public** : l'installateur Windows officiel est disponible
@@ -46,7 +77,8 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
    [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases))
 2. Double-cliquez sur l'installateur
 3. **Rien à choisir** — l'installateur ajoute automatiquement `fluttergo` au PATH
-   utilisateur et crée un raccourci Menu Démarrer (décochable)
+   utilisateur, installe **Flutter Go Desktop** à côté et crée les raccourcis
+   (Menu Démarrer ; raccourci Bureau pour la GUI, décochable)
 4. Terminez l'installation
 5. **Ouvrez un NOUVEAU terminal** (PowerShell, CMD ou Windows Terminal)
 6. Vérifiez :
@@ -66,8 +98,9 @@ Détails de l'installateur :
   (la désinstallation retire aussi l'entrée PATH ajoutée)
 - Si le PATH n'est pas pris en compte dans un terminal déjà ouvert, ouvrez-en un nouveau
 
-Une archive portable `FlutterGo-Portable-<version>.zip` (juste `fluttergo.exe`,
-aucun installateur) est aussi publiée à chaque release.
+Une archive portable `FlutterGo-Portable-<version>.zip` (juste `fluttergo.exe` +
+le bundle `gui\` de Flutter Go Desktop, aucun installateur) est aussi publiée
+à chaque release.
 
 #### Dépannage Windows
 

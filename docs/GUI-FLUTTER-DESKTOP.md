@@ -1,10 +1,17 @@
-# Flutter Go — Interface graphique (spec produit, roadmap **v0.9.0**)
+# Flutter Go — Interface graphique (spec produit, livrée en **v0.9.0**)
 
-> **Statut : PLANIFIÉ — PAS LIVRÉ. Le CLI (`fluttergo`) reste le seul point
-> d'entrée installable (v0.8.2).** Cette spec existe pour cadrer le travail
-> après le lancement/vente, à la demande du propriétaire (2026-11-13).
-> Avant livraison, ne présenter cette GUI dans aucun matériel de vente comme
-> existante — uniquement comme feuille de route.
+> **Statut : LIVRÉE (v0.9.0, 2026-11-09)** — l'application est dans `gui/`
+> (Flutter for Windows), bundlée par l'installateur dans `{app}\gui\`,
+> raccourcis Menu Démarrer / Bureau, `--smoke-test` post-install vérifié en CI.
+> Le CLI reste utilisable seul ; la GUI l'orchestre, elle ne le remplace pas.
+>
+> **Validé** : build Linux + X11 (lancement réel, écrans capturés),
+> `flutter analyze` (0 erreur/0 warning), 16/16 tests (parseurs JSON +
+> widget tests), CI Windows (build Release + smoke test + install silencieuse).
+> **NON encore validé sur matériel réel** : cycle run + Hot Reload sur
+> téléphone Android, appairage Wi-Fi réel, build + QR + installation de
+> l'APK sur téléphone, session Host/Join entre deux machines, attach iOS
+> (exige macOS + iPhone). Voir `docs/DUE_DILIGENCE.md` §Tests.
 
 _Cible choisie : application **Flutter for Windows** (même stack que le
 écosystème cible). Périmètre : **toutes les commandes du CLI**, en boutons._
@@ -114,13 +121,17 @@ Décisions clés :
 v0.9.0-gui-alpha (interne, CI seulement) → v0.9.0-gui-beta (5 testeurs) →
 v0.9.0 public (post-lancement/cession).
 
-## Checklist de réalisation (ordre imposé)
+## Checklist de réalisation (ordre imposé) — état v0.9.0
 
-- [ ] CLI : `--json` sur `doctor` + `devices` (avec tests)
-- [ ] `gui/` scaffold Flutter for Windows + `cli_locator` (PATH → défaut)
-- [ ] `gui_runner` + Vue doctor/devices (lecture seule d'abord)
-- [ ] Run + logs + hotkeys (valider sur machine Windows réelle)
-- [ ] Wifi wizard + Share QR
-- [ ] Équipe + attach
-- [ ] Inno Setup `fluttergo-gui.exe` + CI smoke
-- [ ] Manuel + README + captures (seulement à ce moment)
+- [x] CLI : `--json` sur `doctor` + `devices` (avec tests 56/56 verts)
+- [x] `gui/` scaffold Flutter for Windows + localisation du CLI
+      (réglage manuel → `FLUTTERGO_CLI` → PATH → installation standard)
+- [x] `cli_service` + Vue diagnostic (feux tricolores) + appareils
+- [x] Run + logs + Hot Reload/Restart/Arrêt (stdin r/R/q) + barre de session
+      globale — **validé en CI/compilation ; cycle complet sur téléphone
+      réel à faire**
+- [x] Wizard Wi-Fi (Android 11+ pairing / TCP-IP 5555) + Share QR bitmap
+- [x] Équipe (Host/Join) + Attach iPhone — page dédiée honnête
+- [x] Inno Setup bundle GUI + CI smoke (`--smoke-test`) + install silencieuse
+- [x] Manuel + README — **captures d'écran de l'app réelle jointes à la
+      remise (Linux/X11) ; captures Windows à refaire sur poste réel**

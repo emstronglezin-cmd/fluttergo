@@ -4,6 +4,63 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.9.0] - 2026-11-09
+
+### Ajouté — Flutter Go Desktop (GUI Windows)
+- **Nouvelle application `gui/` (Flutter for Windows)** : centre de contrôle
+  graphique pensé pour les débutants — 10 écrans : Tableau de bord,
+  Diagnostic, Appareils, Projet Flutter, Connexion USB, Connexion sans fil,
+  Partage APK, Collaboration (Host/Join), Console, Paramètres.
+- Chaque action pilote le **vrai CLI `fluttergo`** (détection : réglage
+  manuel → `FLUTTERGO_CLI` → PATH → `%LOCALAPPDATA%\Programs\FlutterGo\fluttergo.exe`)
+  — aucun état simulé ; `doctor` / `devices` sont consommés en `--json`
+  (jamais de parsing du texte localisé).
+- Hot Reload / Hot Restart / Arrêt depuis l'app (stdin `r` / `R` / `q`) et
+  **barre de session globale** pendant l'exécution (toujours accessible,
+  quel que soit l'écran).
+- Partage APK : le serveur HTTP du CLI sert l'APK ; la GUI affiche un
+  **QR code bitmap** local (IP LAN réelle — jamais localhost), arrêt du
+  serveur propre (`q` puis kill).
+- iPhone / Attach : page dédiée et honnête — macOS obligatoire pour
+  compiler/signer iOS ; depuis Windows uniquement l'attach à une app déjà
+  installée.
+- Journal intégré (info/avert./erreur, filtres, copier, effacer) dans
+  l'onglet Console ; Paramètres (re-détection CLI, chemin manuel).
+- **Tests GUI** : 16/16 (parseurs JSON + widget tests de navigation et
+  d'écrans) — `flutter analyze` : 0 erreur, 0 warning.
+
+### Ajouté — CLI : sortie `--json` (additif, rétro-compatible)
+- `fluttergo doctor --json` → `{"ok":bool,"failures":n,"warnings":n,"checks":[…]}`
+- `fluttergo devices --json` → `{"devices":[…]}` ; en cas d'échec :
+  `{"devices":[],"error":"…"}` (exit 0). **Sans le flag, la sortie texte est inchangée.**
+
+### Modifié — Installateur & distribution
+- L'installateur embarque **Flutter Go Desktop** (`{app}\gui\`) en plus du
+  CLI : raccourcis **Menu Démarrer** « Flutter Go Desktop » + raccourci
+  **Bureau** (tâche cochée par défaut) ; vérification `--smoke-test`
+  post-installation ; désinstallation symétrique (fichiers GUI supprimés).
+- `verify_installation.ps1` : +4 contrôles (présence de l'exe GUI, bundle
+  complet `flutter_windows.dll`, smoke test GUI, retrait GUI à la désinstallation).
+- Nouveau script `scripts/build_gui_windows.ps1` (pub get → analyze →
+  test → release → smoke test). `package_windows.ps1` exige désormais le
+  build GUI ; le **zip portable** inclut `gui\`.
+
+### CI
+- Nouveau job `gui` (analyze + test, Ubuntu, retour rapide) et build GUI
+  Release + smoke test intégré au **job Windows** avant le packaging Inno Setup.
+
+### Versions
+- CLI `0.9.0` (`pubspec.yaml`, `lib/src/version.dart`), GUI `0.9.0+1`
+  (pubspec + `Runner.rc`). Le CLI reste utilisable seul, sans GUI.
+
+### Notes honnêtes (détails : docs/DUE_DILIGENCE.md)
+- Compilée/testée en CI Windows et sur Linux (build + 16 tests + lancement
+  réel sous X11) ; **non exécutée encore sur un vrai poste Windows
+  utilisateur** ni avec un vrai téléphone : cycle run + Hot Reload sur
+  appareil, appairage Wi-Fi réel, build+QR+installation APK sur téléphone,
+  Host/Join réel — à valider avant publication publique.
+- La GUI ne remplace pas le CLI ; elle l'orchestre.
+
 ## [0.8.2] - 2026-11-13
 
 ### Modifié — Installateur : tout est automatique

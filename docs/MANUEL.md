@@ -28,6 +28,10 @@ Fonctions principales :
 | Plusieurs développeurs sur un appareil partagé | `fluttergo host` / `fluttergo join` |
 | iPhone sans Mac au quotidien | `fluttergo attach` |
 
+Depuis **0.9.0**, le même moteur est aussi disponible en version graphique :
+**Flutter Go Desktop** (Flutter for Windows), livré dans le même installateur.
+Voir le §3.5.
+
 Le dépôt contient aussi le **portail Flutter Go Pro** (`web/`) : site
 d'inscription avec abonnement à 1 €/mois, paiement via SasPay, sans jamais
 manipuler les données bancaires.
@@ -77,8 +81,10 @@ manipuler les données bancaires.
    `%LOCALAPPDATA%\Programs\FlutterGo`).
 3. **Rien à choisir** : l'installateur ajoute **automatiquement** `fluttergo`
    au PATH **utilisateur** (jamais au PATH système, sans créer de doublons),
-   crée un raccourci Menu Démarrer (décochable) et vérifie l'installation
-   en arrière-plan. Aucune option obligatoire — tout est configuré.
+   installe **Flutter Go Desktop** (app graphique) dans `{app}\gui\`, crée les
+   raccourcis Menu Démarrer (décochable) dont « Flutter Go Desktop », un
+   raccourci Bureau (décochable), et vérifie l'installation en arrière-plan
+   (y compris un smoke test GUI). Aucune option obligatoire — tout est configuré.
 4. Terminez l'installation, puis **ouvrez un NOUVEAU terminal**
    (PowerShell, CMD ou Windows Terminal).
 5. Vérifiez :
@@ -88,8 +94,9 @@ fluttergo --version
 fluttergo doctor
 ```
 
-**Archive portable** : `FlutterGo-Portable-<version>.zip` contient uniquement
-`fluttergo.exe` — dézippez-le où vous voulez et lancez-le par chemin complet.
+**Archive portable** : `FlutterGo-Portable-<version>.zip` contient `fluttergo.exe`
+et le bundle `gui\` — dézippez-le où vous voulez ; le CLI se lance par chemin
+complet et l'app graphique via `gui\fluttergo_desktop.exe`.
 
 > L'installateur n'installe **pas** les SDK de développement (Flutter,
 > Android, Java). `fluttergo doctor` détecte ce qui manque et vous dit
@@ -149,6 +156,40 @@ sans Mac) : Flutter ✓, Dart ✓, ADB ✓, Android SDK ✓, Java ✓, Git ✓,
   le dossier du service.
 
 ---
+
+### 3.5 Flutter Go Desktop (application graphique)
+
+Si vous préférez cliquer plutôt que taper, lancez **Flutter Go Desktop**
+depuis le Menu Démarrer ou le Bureau (installé par l'installateur 0.9.0+,
+pour Windows uniquement). C'est la même chose que le CLI, en boutons :
+
+- **Tableau de bord** — vue d'ensemble (diagnostic, appareils, raccourcis)
+- **Diagnostic** — `doctor` visuel : feux vert/orange/rouge + quoi corriger
+- **Appareils** — liste adb confirmée (jamais d'appareil inventé)
+- **Projet Flutter** — choisir un dossier, valider le projet, `pub get`,
+  cibler un appareil, lancer, **Hot Reload / Hot Restart / Arrêter**
+  (toujours accessibles pendant l'exécution, aussi depuis la barre du bas)
+- **Connexion USB** / **Connexion sans fil** — parcours guidés (Android 11+
+  avec code d'appairage, ou TCP/IP 5555)
+- **Partage APK** — build + serveur local + **QR code** (IP LAN réelle —
+  même réseau Wi-Fi requis ; « sources inconnues » sur le téléphone)
+- **Collaboration** — `host` (session d'équipe, IP + port + token) /
+  `join` (rejoindre) / `--watch` (push auto de `lib/`)
+- **Console** — logs temps réel de toutes les opérations (copier / effacer)
+- **Paramètres** — (re)détection du CLI, chemin manuel, version
+
+À savoir :
+
+- La GUI **pilote le CLI installé** (détection : PATH → installation
+  standard → réglage manuel dans Paramètres). Elle n'embarque pas un second
+  moteur et ne duplique pas le CLI.
+- Si `fluttergo` n'est pas trouvé, la GUI le signale explicitement à
+  l'écran (aucun état simulé).
+- **iOS** : construire/signer une app iOS exige macOS (contrainte Apple).
+  Depuis Windows uniquement l'**attach** à une app déjà installée
+  (installation initiale depuis un Mac).
+- Premier écran si aucun appareil n'est détecté : la liste sera vide —
+  c'est normal tant qu'adb ne voit rien.
 
 ## 4. Configuration
 

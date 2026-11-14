@@ -3,9 +3,32 @@
 ## Dernière mise à jour
 
 - Date : 2026-11-09
-- Session : 4
-- Phase : Maintenance — v0.8.2 (installateur automatique : PATH sans case à cocher)
-- Statut global : DONE (audit, corrections, activation CI, manuel généré)
+- Session : 5
+- Phase : 0.9.0 — Flutter Go Desktop (GUI Windows) livré + intégré à la distribution
+- Statut global : code LIVRÉ & compilé (CI), validation terrain (PC Windows réel + téléphone) en attente
+
+### Session 5 (2026-11-09) — Flutter Go Desktop v0.9.0
+
+- **GUI Flutter for Windows** (`gui/`) : 10 écrans (Tableau de bord,
+  Diagnostic, Appareils, Projet Flutter, Connexion USB, Connexion sans fil,
+  Partage APK, Collaboration, Console, Paramètres), palette navy/ambre,
+  NavigationRail, barre de session globale (Hot Reload/Restart/Arrêter).
+- **CLI additif** : `doctor --json`, `devices --json` (sortie texte inchangée).
+- **Pilote le vrai CLI** partout (détection PATH → installation standard →
+  réglage manuel) ; aucun état simulé ; erreurs explicites si CLI absent.
+- **Build Linux + X11 vérifié** (lancement réel, 12 captures d'écran réelles) ;
+  `flutter analyze` 0/0, **16/16 tests GUI** ; CLI toujours **56/56**.
+- **Distribution** : `build_gui_windows.ps1`, installateur embarque `gui\`
+  (Menu Démarrer « Flutter Go Desktop » + raccourci Bureau), `--smoke-test`
+  post-install, désinstallation symétrique ; `verify_installation.ps1`
+  étendu ; zip portable inclut `gui\`.
+- **CI** : job Windows compile le GUI Release + smoke test avant ISCC ;
+  nouveau job `gui` (analyze + test, Ubuntu).
+- **NON VALIDÉ sur réel** : poste Windows utilisateur, téléphone Android
+  (run/Hot Reload/Wi-Fi/APK QR/Host-Join), iPhone (attach) — voir
+  `docs/DUE_DILIGENCE.md` §Limites. Ne pas sur-vendre : la GUI est
+  compilée+testée, pas déployée.
+- Contenu historique ci-dessous : conservé tel quel (0.8.2 et avant).
 
 ## Tâche actuelle
 
