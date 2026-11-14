@@ -51,7 +51,7 @@ ChangesEnvironment=yes
 UninstallDisplayName={#AppName} {#AppVersion}
 UninstallDisplayIcon={app}\{#AppExeName}
 VersionInfoVersion={#AppVersion}
-VersionInfoDescription=Flutter Go CLI installer
+VersionInfoDescription=Flutter Go installer
 SetupLogging=yes
 
 [Languages]
@@ -64,7 +64,7 @@ Name: "desktopicon"; Description: "Create a Desktop shortcut for Flutter Go Desk
 
 [Files]
 Source: "..\cli\fluttergo\build\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-; Flutter Go Desktop (GUI) — full Release bundle (exe + flutter_windows.dll + data)
+; Flutter Go Desktop (GUI) - full Release bundle (exe + flutter_windows.dll + data)
 Source: "..\gui\build\windows\x64\runner\Release\*"; DestDir: "{app}\gui"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
@@ -171,6 +171,6 @@ begin
       'Open a NEW PowerShell or CMD window (open windows keep the old PATH),' + #13#10 +
       'then just type:' + #13#10 + #13#10 +
       '    fluttergo doctor' + #13#10 + #13#10 +
-      'or launch 'Flutter Go Desktop' from the Start Menu.';
+      'or launch Flutter Go Desktop from the Start Menu.';
   end;
 end;
