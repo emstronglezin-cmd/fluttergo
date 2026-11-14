@@ -22,6 +22,9 @@ $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $CliDir   = Join-Path $RepoRoot 'cli\fluttergo'
 $ExePath  = Join-Path $CliDir 'build\fluttergo.exe'
+$GuiDir   = Join-Path $RepoRoot 'gui'
+$GuiRelease = Join-Path $GuiDir 'build\windows\x64\runner\Release'
+$GuiExe   = Join-Path $GuiRelease 'fluttergo_desktop.exe'
 $DistDir  = Join-Path $RepoRoot 'dist'
 $IssFile  = Join-Path $RepoRoot 'installer\fluttergo.iss'
 
@@ -30,6 +33,10 @@ function Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 # --- Preconditions -----------------------------------------------------------
 if (-not (Test-Path $ExePath)) {
     Write-Error "Missing $ExePath. Run scripts\build_windows.ps1 first."
+    exit 1
+}
+if (-not (Test-Path $GuiExe)) {
+    Write-Error "Missing $GuiExe. Run scripts\build_gui_windows.ps1 first (or let it run via CI)."
     exit 1
 }
 
@@ -76,6 +83,8 @@ $PortableDir = Join-Path $env:TEMP "fluttergo-portable-$Version"
 if (Test-Path $PortableDir) { Remove-Item -Recurse -Force $PortableDir }
 New-Item -ItemType Directory -Force -Path $PortableDir | Out-Null
 Copy-Item $ExePath (Join-Path $PortableDir 'fluttergo.exe')
+New-Item -ItemType Directory -Force -Path (Join-Path $PortableDir 'gui') | Out-Null
+Copy-Item (Join-Path $GuiRelease '*') (Join-Path $PortableDir 'gui') -Recurse -Force
 Copy-Item (Join-Path $RepoRoot 'README.md') (Join-Path $PortableDir 'README.md')
 Copy-Item (Join-Path $RepoRoot 'LICENSE') (Join-Path $PortableDir 'LICENSE.txt')
 $PortableZip = Join-Path $DistDir "FlutterGo-Portable-$Version.zip"

@@ -1,0 +1,82 @@
+import 'dart:convert';
+
+/// Result of a single `fluttergo doctor` check (parsed from `doctor --json`).
+class DoctorCheck {
+  DoctorCheck({
+    required this.name,
+    required this.ok,
+    required this.optional,
+    required this.detail,
+  });
+
+  final String name;
+  final bool ok;
+  final bool optional;
+  final String detail;
+
+  /// green = ok, amber = optional warning, red = required failure
+  CheckSeverity get severity =>
+      ok ? CheckSeverity.ok : (optional ? CheckSeverity.warning : CheckSeverity.failure);
+}
+
+enum CheckSeverity { ok, warning, failure }
+
+class DoctorReport {
+  DoctorReport({required this.ok, required this.checks});
+
+  final bool ok;
+  final List<DoctorCheck> checks;
+
+  int get failures => checks.where((c) => !c.ok && !c.optional).length;
+  int get warnings => checks.where((c) => !c.ok && c.optional).length;
+
+  factory DoctorReport.fromJson(Map<String, dynamic> json) {
+    final raw = (json['checks'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>();
+    return DoctorReport(
+      ok: json['ok'] == true,
+      checks: raw
+          .map((c) => DoctorCheck(
+                name: c['name'] as String? ?? '?',
+                ok: c['ok'] == true,
+                optional: c['optional'] == true,
+                detail: c['detail'] as String? ?? '',
+              ))
+          .toList(),
+    );
+  }
+}
+
+/// One device entry from `fluttergo devices --json`.
+class DeviceEntry {
+  DeviceEntry({
+    required this.name,
+    required this.id,
+    required this.platform,
+    required this.emulator,
+  });
+
+  final String name;
+  final String id;
+  final String platform;
+  final bool emulator;
+
+  factory DeviceEntry.fromJson(Map<String, dynamic> json) => DeviceEntry(
+        name: json['name'] as String? ?? '?',
+        id: json['id'] as String? ?? '',
+        platform: json['platform'] as String? ?? '',
+        emulator: json['emulator'] == true,
+      );
+}
+
+/// Decodes the stdout of a `--json` CLI command. Returns null if the output
+/// is not valid JSON (caller falls back to showing the raw output as logs).
+Map<String, dynamic>? decodeCliJson(String stdout) {
+  final start = stdout.indexOf('{');
+  if (start == -1) return null;
+  try {
+    return jsonDecode(stdout.substring(start).trim()) as Map<String, dynamic>;
+  } on FormatException {
+    return null;
+  }
+}

@@ -25,6 +25,7 @@
 
 #define AppName "Flutter Go"
 #define AppExeName "fluttergo.exe"
+#define GuiExeName "fluttergo_desktop.exe"
 #define AppPublisher "Flutter Go"
 #define AppURL "https://github.com/emstronglezin-cmd/fluttergo"
 
@@ -59,18 +60,24 @@ Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
 Name: "startmenu"; Description: "Create a Start Menu shortcut (opens PowerShell with Flutter Go ready)"; GroupDescription: "Shortcuts:"
+Name: "desktopicon"; Description: "Create a Desktop shortcut for Flutter Go Desktop"; GroupDescription: "Shortcuts:"; Flags: checkedonce
 
 [Files]
 Source: "..\cli\fluttergo\build\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+; Flutter Go Desktop (GUI) — full Release bundle (exe + flutter_windows.dll + data)
+Source: "..\gui\build\windows\x64\runner\Release\*"; DestDir: "{app}\gui"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\Flutter Go"; Filename: "powershell.exe"; Parameters: "-NoExit -Command ""& '{app}\{#AppExeName}' --version; Write-Host 'Type: fluttergo doctor'"""; WorkingDir: "{app}"; Tasks: startmenu
 
+Name: "{userprograms}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: startmenu
+Name: "{autodesktop}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: desktopicon
 [Run]
 Filename: "{app}\{#AppExeName}"; Parameters: "--version"; Flags: runhidden postinstall skipifsilent; Description: "Verify installation (fluttergo --version)"
 
+Filename: "{app}\gui\{#GuiExeName}"; Parameters: "--smoke-test"; Flags: runhidden postinstall skipifsilent; Description: "Verify Flutter Go Desktop (--smoke-test)"
 [Code]
 const
   EnvKey = 'Environment';
@@ -160,8 +167,10 @@ begin
     WizardForm.FinishedLabel.Caption :=
       'Flutter Go is ready.' + #13#10 + #13#10 +
       'fluttergo was added to your user PATH automatically.' + #13#10 +
+      'Flutter Go Desktop was installed alongside it (Start Menu / Desktop shortcut).' + #13#10 +
       'Open a NEW PowerShell or CMD window (open windows keep the old PATH),' + #13#10 +
       'then just type:' + #13#10 + #13#10 +
-      '    fluttergo doctor';
+      '    fluttergo doctor' + #13#10 + #13#10 +
+      'or launch 'Flutter Go Desktop' from the Start Menu.';
   end;
 end;

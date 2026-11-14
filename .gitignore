@@ -31,3 +31,9 @@ dist/
 web/node_modules/
 web/data/
 web/*.sqlite
+
+# Flutter GUI
+gui/.dart_tool/
+gui/build/
+gui/.flutter-plugins-dependencies
+gui/.flutter-plugins

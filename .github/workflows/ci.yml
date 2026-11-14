@@ -30,6 +30,14 @@ jobs:
       - name: Build CLI (pub get + analyze + test + compile exe + smoke test)
         run: powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1
 
+      - name: Setup Flutter SDK (for the desktop GUI)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build GUI (pub get + analyze + test + release + smoke test)
+        run: powershell -ExecutionPolicy Bypass -File scripts/build_gui_windows.ps1
+
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
 
@@ -73,6 +81,34 @@ jobs:
         run: |
           chmod +x scripts/build_cli.sh
           ./scripts/build_cli.sh
+
+  # ---------------------------------------------------------------------------
+  # Flutter Go Desktop (GUI): analyze + test (ubuntu, fast feedback) —
+  # the Windows compile happens in the windows job above (installer packaging).
+  # ---------------------------------------------------------------------------
+  gui:
+    name: Flutter Go Desktop (analyze + test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: flutter pub get
+        shell: bash
+        working-directory: gui
+        run: flutter pub get
+      - name: flutter analyze
+        shell: bash
+        working-directory: gui
+        run: flutter analyze --no-fatal-infos
+      - name: flutter test
+        shell: bash
+        working-directory: gui
+        run: flutter test
 
   # ---------------------------------------------------------------------------
   # Membership portal (web/): install, test, syntax check.

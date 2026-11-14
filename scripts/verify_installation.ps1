@@ -107,6 +107,29 @@ Check 'no duplicate PATH entries for the install dir' {
     if ($hits -gt 1) { throw "found $hits duplicate entries" }
 }
 
+# --- GUI (Flutter Go Desktop) checks --------------------------------------------
+$GuiDir = Join-Path $InstallDir 'gui'
+$GuiExe = Join-Path $GuiDir 'fluttergo_desktop.exe'
+
+Check 'Flutter Go Desktop installed (gui\fluttergo_desktop.exe)' {
+    if (-not (Test-Path $GuiExe)) { throw "not found: $GuiExe" }
+    $size = (Get-Item $GuiExe).Length
+    Write-Host "       $GuiExe ({0:N1} MB)" -f ($size / 1MB)
+}
+
+Check 'GUI bundle complete (flutter_windows.dll present)' {
+    if (-not (Test-Path (Join-Path $GuiDir 'flutter_windows.dll'))) {
+        throw 'flutter_windows.dll missing — GUI bundle is incomplete'
+    }
+}
+
+Check 'GUI smoke test (--smoke-test exits 0)' {
+    $p = Start-Process -FilePath $GuiExe -ArgumentList '--smoke-test' -PassThru -WindowStyle Hidden
+    $p | Wait-Process -Timeout 30 -ErrorAction SilentlyContinue
+    if (-not $p.HasExited) { $p.Kill(); throw 'GUI smoke test timed out (30s)' }
+    if ($p.ExitCode -ne 0) { throw "GUI smoke test exited with code $($p.ExitCode)" }
+}
+
 # --- Optional: uninstall + verify cleanup ---------------------------------------
 if ($Uninstall) {
     $uninst = Join-Path $InstallDir 'unins000.exe'
@@ -119,6 +142,9 @@ if ($Uninstall) {
         Start-Sleep -Seconds 2
         Check 'install dir removed after uninstall' {
             if (Test-Path (Join-Path $InstallDir 'fluttergo.exe')) { throw 'fluttergo.exe still present' }
+        }
+        Check 'Flutter Go Desktop removed after uninstall' {
+            if (Test-Path (Join-Path $InstallDir 'gui\fluttergo_desktop.exe')) { throw 'gui\fluttergo_desktop.exe still present' }
         }
         Check 'PATH entry removed after uninstall' {
             $userPath = (Get-ItemProperty -Path 'HKCU:\Environment' -Name Path -ErrorAction SilentlyContinue).Path
