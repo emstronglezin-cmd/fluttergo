@@ -113,8 +113,8 @@ $GuiExe = Join-Path $GuiDir 'fluttergo_desktop.exe'
 
 Check 'Flutter Go Desktop installed (gui\fluttergo_desktop.exe)' {
     if (-not (Test-Path $GuiExe)) { throw "not found: $GuiExe" }
-    $size = (Get-Item $GuiExe).Length
-    Write-Host "       $GuiExe ({0:N1} MB)" -f ($size / 1MB)
+    $sizeMb = '{0:N1}' -f ((Get-Item $GuiExe).Length / 1MB)
+    Write-Host "       $GuiExe ($sizeMb MB)" 
 }
 
 Check 'GUI bundle complete (flutter_windows.dll present)' {
