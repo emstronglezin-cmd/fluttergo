@@ -36,9 +36,11 @@ class FlutterGoCli {
         out.writeln('Flutter Go CLI $flutterGoVersion');
         return 0;
       case 'doctor':
-        return DoctorCommand(out, err).run();
+        return DoctorCommand(out, err)
+            .run(json: args.skip(1).contains('--json'));
       case 'devices':
-        return DevicesCommand(out, err).run();
+        return DevicesCommand(out, err)
+            .run(json: args.skip(1).contains('--json'));
       case 'run':
         final rest = args.skip(1).where((a) => !a.startsWith('-')).toList();
         return RunCommand(out, err).run(

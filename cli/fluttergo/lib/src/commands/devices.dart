@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import '../device.dart';
@@ -8,12 +9,30 @@ class DevicesCommand {
   final StringSink out;
   final StringSink err;
 
-  Future<int> run() async {
-    out.writeln('Flutter Go 📱 devices');
-    out.writeln();
+  /// [json] prints {"devices": [{"name","id","platform","emulator"}]} and
+  /// exits 0 even when the list is empty (GUI shows the empty state).
+  Future<int> run({bool json = false}) async {
+    if (!json) {
+      out.writeln('Flutter Go 📱 devices');
+      out.writeln();
+    }
 
     try {
       final devices = await detectDevices();
+      if (json) {
+        final payload = {
+          'devices': devices
+              .map((d) => {
+                    'name': d.name,
+                    'id': d.id,
+                    'platform': d.platform,
+                    'emulator': d.emulator,
+                  })
+              .toList(),
+        };
+        out.writeln(jsonEncode(payload));
+        return 0;
+      }
       if (devices.isEmpty) {
         out.writeln('No devices found.');
         return 1;
@@ -30,6 +49,10 @@ class DevicesCommand {
       }
       return 0;
     } on ProcessException catch (e) {
+      if (json) {
+        out.writeln(jsonEncode({'devices': const [], 'error': e.message}));
+        return 0;
+      }
       err.writeln('flutter devices failed: ${e.message}');
       return 1;
     }

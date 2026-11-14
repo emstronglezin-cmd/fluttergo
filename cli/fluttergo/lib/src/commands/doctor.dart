@@ -9,9 +9,14 @@ class DoctorCommand {
   final StringSink out;
   final StringSink err;
 
-  Future<int> run() async {
-    out.writeln('Flutter Go 🩺 doctor');
-    out.writeln();
+  /// [json] prints a machine-readable result (used by the desktop GUI).
+  /// Output: {"ok": bool, "failures": int, "warnings": int,
+  ///          "checks": [{"name","ok","optional","detail"}, ...]}
+  Future<int> run({bool json = false}) async {
+    if (!json) {
+      out.writeln('Flutter Go 🩺 doctor');
+      out.writeln();
+    }
 
     final checks = <Future<CheckResult>>[
       checkCommand(
@@ -48,6 +53,32 @@ class DoctorCommand {
     final results = await Future.wait(checks);
     var failures = 0;
     var warnings = 0;
+    for (final r in results) {
+      if (!r.ok) {
+        if (r.optional) {
+          warnings++;
+        } else {
+          failures++;
+        }
+      }
+    }
+    if (json) {
+      final payload = {
+        'ok': failures == 0,
+        'failures': failures,
+        'warnings': warnings,
+        'checks': results
+            .map((r) => {
+                  'name': r.name,
+                  'ok': r.ok,
+                  'optional': r.optional,
+                  'detail': r.detail,
+                })
+            .toList(),
+      };
+      out.writeln(jsonEncode(payload));
+      return failures == 0 ? 0 : 1;
+    }
     for (final r in results) {
       final icon = r.ok ? '✓' : (r.optional ? '⚠' : '✗');
       if (!r.ok) {
