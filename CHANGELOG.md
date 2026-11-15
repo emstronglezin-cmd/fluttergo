@@ -4,7 +4,7 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
-## [0.9.0] - 2026-11-09
+## [0.9.0] - 2026-11-14
 
 ### Ajouté — Flutter Go Desktop (GUI Windows)
 - **Nouvelle application `gui/` (Flutter for Windows)** : centre de contrôle

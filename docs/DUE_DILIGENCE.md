@@ -1,6 +1,6 @@
 # Flutter Go — Dossier de due diligence (cession / acquisition)
 
-_Dernière mise à jour : 2026-11-09 · Version évaluée : v0.9.0_
+_Dernière mise à jour : 2026-11-14 · Version évaluée : v0.9.0_
 _Document interne — destiné aux parties en négociation (repreneur, investisseur), sous NDA le cas échéant._
 
 > **Règle absolue de ce document : aucune valeur n'est inventée.** Toutes les

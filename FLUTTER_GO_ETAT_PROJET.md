@@ -2,12 +2,12 @@
 
 ## Dernière mise à jour
 
-- Date : 2026-11-09
+- Date : 2026-11-14
 - Session : 5
 - Phase : 0.9.0 — Flutter Go Desktop (GUI Windows) livré + intégré à la distribution
 - Statut global : code LIVRÉ & compilé (CI), validation terrain (PC Windows réel + téléphone) en attente
 
-### Session 5 (2026-11-09) — Flutter Go Desktop v0.9.0
+### Session 5 (2026-11-14) — Flutter Go Desktop v0.9.0
 
 - **GUI Flutter for Windows** (`gui/`) : 10 écrans (Tableau de bord,
   Diagnostic, Appareils, Projet Flutter, Connexion USB, Connexion sans fil,
