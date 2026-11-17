@@ -54,6 +54,8 @@ class DeviceEntry {
     required this.id,
     required this.platform,
     required this.emulator,
+    this.state = 'device',
+    this.source = 'flutter',
   });
 
   final String name;
@@ -61,11 +63,19 @@ class DeviceEntry {
   final String platform;
   final bool emulator;
 
+  /// adb state: 'device' (autorisado), 'unauthorized', 'offline'...
+  final String state;
+
+  /// Detector that produced the entry ('flutter' | 'adb').
+  final String source;
+
   factory DeviceEntry.fromJson(Map<String, dynamic> json) => DeviceEntry(
         name: json['name'] as String? ?? '?',
         id: json['id'] as String? ?? '',
         platform: json['platform'] as String? ?? '',
         emulator: json['emulator'] == true,
+        state: json['state'] as String? ?? 'device',
+        source: json['source'] as String? ?? 'flutter',
       );
 }
 

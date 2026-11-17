@@ -4,6 +4,58 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.10.0] - 2026-11-17
+
+### Ajouté — Identité visuelle Flutter Go (remplace l'héritage Flutter)
+- **Logo original « Comet Link »** : deux appareils (écran desktop + téléphone)
+  reliés par un rayon ambre sur badge bleu nuit. Créé pour Flutter Go —
+  aucune ressemblance avec le logo Flutter (marque déposée).
+  Source vectorielle `brand/fluttergo_mark.svg`, variantes PNG 16–1024,
+  lockups horizontaux clair/sombre, `brand/fluttergo.ico` multi-résolution.
+- **Charte** `brand/GUIDELINES.md` (concept, palette navy/amber, règles
+  d'usage, fichiers fournis) ; générateur reproductible
+  `brand/tools/generate_brand.py`.
+- **Intégrations** : icône native du runner Windows (`.ico`), icône de
+  l'installateur (`SetupIconFile`), raccourcis Menu Démarrer / Bureau
+  (icône GUI), icône `UninstallDisplayIcon`, favicon + marque du portail
+  web, en-tête README, marque embarquée dans la nav rail de la GUI.
+- Métadonnées Windows (Runner.rc) : `ProductName`/`CompanyName`/
+  `FileDescription`/`LegalCopyright` = « Flutter Go Desktop ».
+
+### Ajouté — Fiabilité de la détection des appareils (priorité produit)
+- `devices --json` / `fluttergo devices` **distinguent désormais les états
+  adb** : `device` (autorisé), `unauthorized`, `offline`.
+- Les appareils **non autorisés/hors ligne**, invisibles pour `flutter devices`,
+  sont **affichés avec modèle** (parse de `adb devices -l`) au lieu d'une
+  liste vide muette.
+- GUI : colonne **État** avec pastilles colorées + bannière d'instructions
+  (« Autorisez le débogage USB sur le téléphone » / « adb hors ligne :
+  rebranchez / adb kill-server »).
+- CLI : 5 nouveaux tests (`parseAdbDeviceDetails`, `mergeDeviceLists`) —
+  suite CLI : **61/61 verte**.
+
+### Ajouté — Sécurité & conformité
+- **`SECURITY.md`** : modèle de menaces, contrôles vérifiés, limites
+  connues, procédure de signalement et de révocation du token GitHub.
+- **`docs/CESSION_HISTORIQUE.md`** : stratégie de présentation/cession
+  (sauvegarde bundle, options historique, interdictions) — **aucune
+  réécriture d'historique effectuée**.
+- **`docs/COMMERCIALISATION.md`** : présentation produit factuelle,
+  fonctionnalités réelles, prérequis, limites assumées, SBOM + licences,
+  procédure de démonstration 15 min.
+- Sauvegarde Git complète réalisée : `fluttergo-full-2026-11-17.bundle`.
+
+### Modifié — Nettoyage du dépôt
+- Supprimés (dev interne, préservés dans l'historique et les tags) :
+  `FLUTTER_GO_PROMPT_DEVELOPPEMENT.md`, `FLUTTER_GO_CONTINUITE_OPENCODE.md`,
+  `FLUTTER_GO_ETAT_PROJET.md`, `docs/phase-0-etude-faisabilite.md`.
+- Vérifié : aucun secret dans l'arbre ni l'historique (`ghp_…` tronqué
+  documenté dans la due diligence uniquement).
+
+### Modifié — Versions
+- CLI `0.10.0` (`pubspec.yaml`, `lib/src/version.dart`), GUI `0.10.0+1`,
+  runner Windows `0.10.0` — vérification tag/pubspec active en release CI.
+
 ## [0.9.0] - 2026-11-14
 
 ### Ajouté — Flutter Go Desktop (GUI Windows)

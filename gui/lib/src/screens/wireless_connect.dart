@@ -97,14 +97,14 @@ class _WirelessConnectScreenState extends State<WirelessConnectScreen> {
           title: 'Appairer puis connecter',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              SizedBox(width: 190, child: TextField(controller: _ip, decoration: const InputDecoration(labelText: 'Adresse IP', hintText: '192.168.1.42'), keyboardType: TextInputType.url)),
-              SizedBox(width: 165, child: TextField(controller: _pairPort, decoration: const InputDecoration(labelText: 'Port appairage', hintText: 'ex. 37199'), keyboardType: TextInputType.number)),
-              SizedBox(width: 145, child: TextField(controller: _code, decoration: const InputDecoration(labelText: 'Code 6 chiffres'), keyboardType: TextInputType.number, maxLength: 6)),
+              SizedBox(width: 195, child: TextField(controller: _ip, decoration: const InputDecoration(labelText: 'Adresse IP', hintText: '192.168.1.42'), keyboardType: TextInputType.url)),
+              SizedBox(width: 175, child: TextField(controller: _pairPort, decoration: const InputDecoration(labelText: 'Port appairage', hintText: 'ex. 37199'), keyboardType: TextInputType.number)),
+              SizedBox(width: 158, child: TextField(controller: _code, decoration: const InputDecoration(labelText: 'Code 6 chiffres', counterText: ''), keyboardType: TextInputType.number, maxLength: 6)),
               FilledButton(onPressed: _busy ? null : _pair, child: const Text('Appairer')),
             ]),
             const SizedBox(height: 12),
             Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              SizedBox(width: 190, child: TextField(controller: _connectPort, decoration: const InputDecoration(labelText: 'Port connexion', hintText: '5555'), keyboardType: TextInputType.number)),
+              SizedBox(width: 195, child: TextField(controller: _connectPort, decoration: const InputDecoration(labelText: 'Port connexion', hintText: '5555'), keyboardType: TextInputType.number)),
               FilledButton.icon(onPressed: _busy ? null : _connect, icon: const Icon(Icons.wifi), label: const Text('Se connecter')),
               OutlinedButton.icon(onPressed: _busy ? null : _disconnect, icon: const Icon(Icons.link_off), label: const Text('Déconnecter')),
             ]),

@@ -39,6 +39,7 @@ AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 AppUpdatesURL={#AppURL}/releases
 DefaultDirName={localappdata}\Programs\FlutterGo
+SetupIconFile=..\brand\fluttergo.ico
 DisableProgramGroupPage=yes
 ; Per-user install: no admin privileges required.
 PrivilegesRequired=lowest
@@ -49,7 +50,7 @@ SolidCompression=yes
 WizardStyle=modern
 ChangesEnvironment=yes
 UninstallDisplayName={#AppName} {#AppVersion}
-UninstallDisplayIcon={app}\{#AppExeName}
+UninstallDisplayIcon={app}\gui\{#GuiExeName}
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription=Flutter Go installer
 SetupLogging=yes
@@ -70,7 +71,7 @@ Source: "..\README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreve
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\Flutter Go"; Filename: "powershell.exe"; Parameters: "-NoExit -Command ""& '{app}\{#AppExeName}' --version; Write-Host 'Type: fluttergo doctor'"""; WorkingDir: "{app}"; Tasks: startmenu
+Name: "{userprograms}\Flutter Go"; Filename: "powershell.exe"; Parameters: "-NoExit -Command ""& '{app}\{#AppExeName}' --version; Write-Host 'Type: fluttergo doctor'"""; WorkingDir: "{app}"; Tasks: startmenu; IconFilename: "{app}\gui\{#GuiExeName}"
 
 Name: "{userprograms}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: startmenu
 Name: "{autodesktop}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: desktopicon

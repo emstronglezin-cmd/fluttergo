@@ -11,6 +11,7 @@ import 'screens/settings.dart';
 import 'screens/share.dart';
 import 'screens/usb_connect.dart';
 import 'screens/wireless_connect.dart';
+import 'dev_harness.dart';
 import 'run_controller.dart';
 import 'state_scope.dart';
 
@@ -38,7 +39,7 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
+  int _index = kInitialScreen;
 
   @override
   Widget build(BuildContext context) {
@@ -67,12 +68,7 @@ class _AppShellState extends State<AppShell> {
             leading: Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
               child: Column(children: [
-                Container(
-                  width: 46, height: 46,
-                  decoration: BoxDecoration(color: Brand.amber, borderRadius: BorderRadius.circular(12)),
-                  alignment: Alignment.center,
-                  child: const Text('FG', style: TextStyle(color: Brand.navy, fontWeight: FontWeight.w900, fontSize: 19)),
-                ),
+                Image.asset('assets/brand/fluttergo_mark.png', width: 46, height: 46, filterQuality: FilterQuality.high),
                 const SizedBox(height: 6),
                 const Text('FLUTTER GO', style: TextStyle(color: Colors.white, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
                 const Text('DESKTOP', style: TextStyle(color: Color(0xFFA8B4D0), fontSize: 9, letterSpacing: 3)),

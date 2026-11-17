@@ -82,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           icon: Icons.info_outline,
           title: 'À propos',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Flutter Go Desktop 0.9.0'),
+            Text('Flutter Go Desktop ${Brand.appVersion}'),
             Text('Licence MIT — open source.'),
             SizedBox(height: 6),
             Text('Flutter Go pilote le SDK Flutter officiel ; il ne le remplace pas. '

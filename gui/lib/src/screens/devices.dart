@@ -103,6 +103,66 @@ class _ActionCard extends StatelessWidget {
   }
 }
 
+class _StateChip extends StatelessWidget {
+  const _StateChip({required this.state});
+
+  final String state;
+
+  @override
+  Widget build(BuildContext context) {
+    final (color, label) = switch (state) {
+      'device' => (Brand.ok, 'Autorisé'),
+      'unauthorized' => (Brand.amber, 'Non autorisé'),
+      'offline' => (Brand.bad, 'Hors ligne'),
+      _ => (Brand.warn, state),
+    };
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+      const SizedBox(width: 6),
+      Flexible(child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11.5))),
+    ]);
+  }
+}
+
+class _StateBanner extends StatelessWidget {
+  const _StateBanner({required this.devices});
+
+  final List<DeviceEntry> devices;
+
+  @override
+  Widget build(BuildContext context) {
+    final unauthorized = devices.any((d) => d.state == 'unauthorized');
+    final offline = devices.any((d) => d.state == 'offline');
+    if (!unauthorized && !offline) return const SizedBox.shrink();
+
+    final messages = <String>[
+      if (unauthorized)
+        'Non autorisé : déverrouillez le téléphone et acceptez la fenêtre « Autoriser le débogage USB ? » (cochez « Toujours autoriser » pour ce PC), puis Actualiser.',
+      if (offline)
+        'Hors ligne : débranchez puis rebranchez le câble, ou exécutez « adb kill-server » puis « adb start-server » dans la Console.',
+    ];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Brand.amber.withValues(alpha: .14),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Brand.amber.withValues(alpha: .5)),
+      ),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.info_outline, color: Brand.amberDeep, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final m in messages) Text(m, style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B5400)))],
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
 class _DeviceTable extends StatelessWidget {
   const _DeviceTable({required this.devices, this.error, required this.loading});
   final List<DeviceEntry> devices;
@@ -118,22 +178,26 @@ class _DeviceTable extends StatelessWidget {
       child: devices.isEmpty
           ? Text(error ?? 'Aucun appareil détecté. Branchez un téléphone (USB) ou connectez-en un en Wi-Fi, puis actualisez.',
               style: const TextStyle(color: Color(0xFF7A849E)))
-          : Table(
-              columnWidths: const {0: FlexColumnWidth(3), 1: FlexColumnWidth(3), 2: FlexColumnWidth(3), 3: FlexColumnWidth(1.4)},
-              children: [
-                TableRow(decoration: const BoxDecoration(color: Color(0xFFF0F2F8)), children: [
-                  for (final h in ['Nom', 'Identifiant', 'Plateforme', 'Type'])
-                    Padding(padding: const EdgeInsets.all(8), child: Text(h, style: const TextStyle(fontWeight: FontWeight.w800, color: Brand.navy, fontSize: 12))),
-                ]),
-                for (final d in devices)
-                  TableRow(children: [
-                    Padding(padding: const EdgeInsets.all(8), child: Text(d.name)),
-                    Padding(padding: const EdgeInsets.all(8), child: SelectableText(d.id, style: const TextStyle(fontFamily: 'Consolas', fontSize: 12))),
-                    Padding(padding: const EdgeInsets.all(8), child: Text(d.platform, style: const TextStyle(fontSize: 12))),
-                    Padding(padding: const EdgeInsets.all(8), child: Text(d.emulator ? 'Émulateur' : 'Physique')),
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              _StateBanner(devices: devices),
+              Table(
+                columnWidths: const {0: FlexColumnWidth(2.4), 1: FlexColumnWidth(2.6), 2: FlexColumnWidth(1.8), 3: FlexColumnWidth(1.6), 4: FlexColumnWidth(1.1)},
+                children: [
+                  TableRow(decoration: const BoxDecoration(color: Color(0xFFF0F2F8)), children: [
+                    for (final h in ['Nom', 'Identifiant', 'Plateforme', 'État', 'Type'])
+                      Padding(padding: const EdgeInsets.all(8), child: Text(h, style: const TextStyle(fontWeight: FontWeight.w800, color: Brand.navy, fontSize: 12))),
                   ]),
-              ],
-            ),
+                  for (final d in devices)
+                    TableRow(children: [
+                      Padding(padding: const EdgeInsets.all(8), child: Text(d.name)),
+                      Padding(padding: const EdgeInsets.all(8), child: SelectableText(d.id, style: const TextStyle(fontFamily: 'Consolas', fontSize: 11.5))),
+                      Padding(padding: const EdgeInsets.all(8), child: Text(d.platform, style: const TextStyle(fontSize: 11.5))),
+                      Padding(padding: const EdgeInsets.all(8), child: _StateChip(state: d.state)),
+                      Padding(padding: const EdgeInsets.all(8), child: Text(d.emulator ? 'Émul.' : 'Phys.', style: const TextStyle(fontSize: 12))),
+                    ]),
+                ],
+              ),
+            ]),
     );
   }
 }

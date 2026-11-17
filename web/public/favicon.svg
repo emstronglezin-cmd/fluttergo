@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Flutter Go">
+  <defs>
+    <linearGradient id="badgeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16264A"/>
+      <stop offset="1" stop-color="#0A1428"/>
+    </linearGradient>
+  </defs>
+  <!-- Badge : carre arrondi bleu nuit -->
+  <rect x="80" y="80" width="864" height="864" rx="430" fill="url(#badgeGrad)" stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="6"/>
+  <!-- Rayon ambre : le lien entre les appareils -->
+  <line x1="276.5" y1="747.5" x2="747.5" y2="276.5" stroke="#FFB020" stroke-width="118" stroke-linecap="round"/>
+  <!-- Ecran desktop (bas-gauche) -->
+  <rect x="151" y="597" width="282" height="210" rx="46" fill="#102040" stroke="#F8FAFF" stroke-width="47"/>
+  <rect x="207.5" y="846" width="169" height="27" rx="13.5" fill="#F8FAFF"/>
+  <!-- Telephone (haut-droite) -->
+  <rect x="643" y="143" width="179" height="276" rx="84" fill="#102040" stroke="#F8FAFF" stroke-width="47"/>
+  <rect x="696.5" y="182" width="72" height="18.4" rx="9.2" fill="#F8FAFF"/>
+</svg>

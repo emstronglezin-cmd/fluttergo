@@ -28,7 +28,7 @@ Fonctions principales :
 | Plusieurs développeurs sur un appareil partagé | `fluttergo host` / `fluttergo join` |
 | iPhone sans Mac au quotidien | `fluttergo attach` |
 
-Depuis **0.9.0**, le même moteur est aussi disponible en version graphique :
+Depuis **0.10.0**, le même moteur est aussi disponible en version graphique :
 **Flutter Go Desktop** (Flutter for Windows), livré dans le même installateur.
 Voir le §3.5.
 
@@ -160,7 +160,7 @@ sans Mac) : Flutter ✓, Dart ✓, ADB ✓, Android SDK ✓, Java ✓, Git ✓,
 ### 3.5 Flutter Go Desktop (application graphique)
 
 Si vous préférez cliquer plutôt que taper, lancez **Flutter Go Desktop**
-depuis le Menu Démarrer ou le Bureau (installé par l'installateur 0.9.0+,
+depuis le Menu Démarrer ou le Bureau (installé par l'installateur 0.10.0+,
 pour Windows uniquement). C'est la même chose que le CLI, en boutons :
 
 - **Tableau de bord** — vue d'ensemble (diagnostic, appareils, raccourcis)

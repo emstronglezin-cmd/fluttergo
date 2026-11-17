@@ -1,6 +1,6 @@
 # Flutter Go — Dossier de due diligence (cession / acquisition)
 
-_Dernière mise à jour : 2026-11-14 · Version évaluée : v0.9.0_
+_Dernière mise à jour : 2026-11-17 · Version évaluée : v0.10.0_
 _Document interne — destiné aux parties en négociation (repreneur, investisseur), sous NDA le cas échéant._
 
 > **Règle absolue de ce document : aucune valeur n'est inventée.** Toutes les
@@ -17,7 +17,7 @@ iOS depuis Windows après installation initiale depuis macOS. Distribution
 Windows par installateur (Inno Setup) + zip portable ; canal public via site
 GitHub Pages ; Release GitHub privée (dépôt principal privé).
 
-- **Stade** : produit 0.9.0, **pré-lancement** (site public et canal
+- **Stade** : produit 0.10.0, **pré-lancement** (site public et canal
   d'installation publics montés le 2026-11-09 ; aucune base d'utilisateurs
   publique revendiquée).
 - **Licence** : MIT (voir `LICENSE`).
@@ -34,7 +34,7 @@ GitHub Pages ; Release GitHub privée (dépôt principal privé).
 | Installateur Windows (`installer/fluttergo.iss`) | Inno Setup ; installation par utilisateur, opt-in PATH, désinstallation propre | ✅ vérifié en CI (install silencieuse + désinstallation) |
 | Pipeline CI/CD (`.github/workflows`) | `ci.yml` (Windows + Linux + GUI), `release.yml` (tag `v*` → Release + SHA256) | ✅ vert sur `main` |
 | Portail Pro (`web/`) | Node/Express + SQLite ; inscription, session, offre Pro **1,00 €/mois**, webhook HMAC idempotent, démo ou prod (SasPay) | ✅ 17/17 tests ; contrat SasPay **à confirmer** |
-| Manuel FR (`docs/MANUEL.md`, PDF livré) | Installation + usage + dépannage | ✅ à jour 0.9.0 |
+| Manuel FR (`docs/MANUEL.md`, PDF livré) | Installation + usage + dépannage | ✅ à jour 0.10.0 |
 | Site public (`fluttergo-site`, repo séparé) | Landing + installateur + SHA256 + manuel | ✅ GitHub Pages |
 | Documentation projet (`docs/`) | étude de faisabilité, distribution/monétisation, ce dossier | ✅ |
 | Secrets | **Aucun dans le dépôt** (vérifié). `.env.example` documente les clés | ✅ |

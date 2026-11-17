@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 class Brand {
   Brand._();
 
+  /// Version affichée dans « À propos » — synchronisée avec pubspec.yaml (CI).
+  static const appVersion = '0.10.0';
+
   static const navy = Color(0xFF102040);
   static const navyDeep = Color(0xFF0A1428);
   static const navySoft = Color(0xFF1A2C52);

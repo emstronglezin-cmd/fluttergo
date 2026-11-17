@@ -1,4 +1,8 @@
-# Flutter Go 🚀
+<p align="center">
+  <img src="brand/fluttergo_mark.png" alt="Flutter Go — deux appareils reliés par un rayon ambre" width="110">
+</p>
+
+# Flutter Go
 
 **L'expérience « Expo Go » pour Flutter.** Une CLI simple qui donne à vos projets
 Flutter un cycle de développement instantané : détection d'environnement,
@@ -35,7 +39,7 @@ liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
 
 ## Flutter Go Desktop (Windows)
 
-Depuis **0.9.0**, l'installateur contient aussi **Flutter Go Desktop** —
+Depuis **0.10.0**, l'installateur contient aussi **Flutter Go Desktop** —
 l'application graphique pour débutants (`gui/`, Flutter for Windows).
 Double-cliquez sur « Flutter Go Desktop » (Menu Démarrer / Bureau) : le
 même moteur que le CLI, en boutons.
@@ -52,6 +56,18 @@ même moteur que le CLI, en boutons.
 | Collaboration | `host` / `join` — session d'équipe sur le même appareil |
 | Console | logs temps réel (info / avert. / erreur), copier/effacer |
 | Paramètres | (re)détection du CLI, chemin manuel, à propos |
+
+### Aperçu — captures de l'app réelle (Linux, mêmes écrans que Windows)
+
+_Captures réellement rendues par l'app ; données détectées réelles (CLI 0.10.0)._
+
+| | |
+|---|---|
+| ![Tableau de bord](docs/screenshots/01-tableau-de-bord.png) | ![Diagnostic](docs/screenshots/02-diagnostic.png) |
+| ![Appareils](docs/screenshots/03-appareils.png) | ![Projet Flutter](docs/screenshots/04-projet-flutter.png) |
+| ![Connexion USB](docs/screenshots/05-connexion-usb.png) | ![Connexion sans fil](docs/screenshots/06-connexion-sans-fil.png) |
+| ![Partage APK](docs/screenshots/07-partage-apk.png) | ![Collaboration](docs/screenshots/08-collaboration.png) |
+| ![Console](docs/screenshots/09-console.png) | ![Paramètres](docs/screenshots/10-parametres.png) |
 
 Notes honnêtes : la GUI est **Windows-only** ; iOS depuis Windows reste
 limité par Apple (build/sign exigent macOS — seule la connexion « attach »

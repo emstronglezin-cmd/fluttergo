@@ -1,6 +1,6 @@
-# Flutter Go — Interface graphique (spec produit, livrée en **v0.9.0**)
+# Flutter Go — Interface graphique (spec produit, livrée en **v0.9.0**, renforcée en **v0.10.0**)
 
-> **Statut : LIVRÉE (v0.9.0, 2026-11-14)** — l'application est dans `gui/`
+> **Statut : LIVRÉE (v0.9.0 → 0.10.0, mise à jour 2026-11-17)** — l'application est dans `gui/`
 > (Flutter for Windows), bundlée par l'installateur dans `{app}\gui\`,
 > raccourcis Menu Démarrer / Bureau, `--smoke-test` post-install vérifié en CI.
 > Le CLI reste utilisable seul ; la GUI l'orchestre, elle ne le remplace pas.

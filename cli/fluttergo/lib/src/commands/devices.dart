@@ -27,6 +27,7 @@ class DevicesCommand {
                     'id': d.id,
                     'platform': d.platform,
                     'emulator': d.emulator,
+                    'state': d.state,
                   })
               .toList(),
         };
@@ -44,8 +45,9 @@ class DevicesCommand {
           note = '  [detection only — build requires macOS]';
         }
         final tag = d.emulator ? ' (emulator)' : '';
+        final stateTag = d.state == 'device' ? '' : '  [adb: ${d.state}]';
         out.writeln('${i + 1}. ${d.name}$tag  [${d.id}]  '
-            '${d.platform}$note');
+            '${d.platform}$note$stateTag');
       }
       return 0;
     } on ProcessException catch (e) {
