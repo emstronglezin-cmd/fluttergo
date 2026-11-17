@@ -76,7 +76,7 @@ Actifs **hors périmètre** sauf accord explicite : comptes SasPay, domaine
    (choix de confidentialité) → mesures de téléchargements uniquement via
    compteurs GitHub (quand actifs) ou server logs du site.
 6. **pub.dev** : `publish_to: none` — publication non planifiée à ce jour.
-7. **Flutter Go Desktop (GUI) livré en v0.9.0 mais PAS encore validé en
+7. **Flutter Go Desktop (GUI) livré en v0.9.0, renforcé en v0.10.0 — PAS encore validé en
    conditions réelles** : compilée en CI Windows + lancée sous X11 (Linux),
    écrans capturés, mais **non exécutée sur un poste Windows utilisateur
    réel** (installateur, Menu Démarrer, rendu DPI) **ni avec un vrai

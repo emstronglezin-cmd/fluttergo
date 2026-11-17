@@ -11,7 +11,7 @@ class FakeCliService extends CliService {
 
   @override
   Future<(String, String, String)?> probe() async =>
-      ('/fake/fluttergo', 'PATH', 'Flutter Go CLI 0.9.0');
+      ('/fake/fluttergo', 'PATH', 'Flutter Go CLI 0.10.0');
 
   @override
   Future<({int exitCode, String stdout, String stderr})> run(
