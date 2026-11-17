@@ -175,7 +175,7 @@ Future<List<AdbDeviceDetail>> _adbDevices() async {
 }
 
 Future<List<DeviceInfo>> detectDevices() async {
-  Object? flutterError;
+  ProcessException? flutterError;
   var flutter = <DeviceInfo>[];
   try {
     flutter = await _flutterDevices();
@@ -190,10 +190,10 @@ Future<List<DeviceInfo>> detectDevices() async {
   // rather than pretending nothing is attached.
   if (flutterError != null && merged.isEmpty) {
     throw ProcessException(
-      'flutter',
-      ['devices', '--machine'],
-      (flutterError as ProcessException).message,
-      (flutterError as ProcessException).errorCode,
+      flutterError.executable,
+      flutterError.arguments,
+      flutterError.message,
+      flutterError.errorCode,
     );
   }
   return merged;
