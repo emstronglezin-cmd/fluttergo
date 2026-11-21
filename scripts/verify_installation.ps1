@@ -139,9 +139,24 @@ if ($Uninstall) {
     if (Test-Path $uninst) {
         Write-Host '==> Silent uninstall' -ForegroundColor Cyan
         Start-Process -FilePath $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-        Start-Sleep -Seconds 2
+        # The Inno uninstaller copies itself to %TEMP% and returns immediately:
+        # -Wait only covers the launcher, so waiting a fixed delay would race
+        # against the actual deletion. Wait for the directory to disappear
+        # (60 s max) before asserting anything.
+        $deadline = (Get-Date).AddSeconds(60)
+        while ((Test-Path (Join-Path $InstallDir 'fluttergo.exe')) -and ((Get-Date) -lt $deadline)) {
+            Start-Sleep -Milliseconds 500
+        }
         Check 'install dir removed after uninstall' {
-            if (Test-Path (Join-Path $InstallDir 'fluttergo.exe')) { throw 'fluttergo.exe still present' }
+            if (Test-Path (Join-Path $InstallDir 'fluttergo.exe')) {
+                $left = Get-ChildItem $InstallDir -Recurse -File -ErrorAction SilentlyContinue |
+                    Select-Object -First 5 -ExpandProperty Name
+                throw "fluttergo.exe still present after 60s; remaining files: $($left -join ', ')"
+            }
+        }
+        Check 'uninstall entry removed from "Apps & features"' {
+            $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{{7F3D9A52-1B7C-4E7D-9C1E-8A4B2D6C0E9F}_is1"
+            if (Test-Path $key) { throw 'uninstall registry entry still present' }
         }
         Check 'Flutter Go Desktop removed after uninstall' {
             if (Test-Path (Join-Path $InstallDir 'gui\fluttergo_desktop.exe')) { throw 'gui\fluttergo_desktop.exe still present' }
