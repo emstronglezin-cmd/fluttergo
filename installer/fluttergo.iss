@@ -54,6 +54,10 @@ UninstallDisplayIcon={app}\gui\{#GuiExeName}
 VersionInfoVersion={#AppVersion}
 VersionInfoDescription=Flutter Go installer
 SetupLogging=yes
+; Let Windows report files still open so the uninstaller is not silently
+; blocked by a lingering handle (e.g. an editor or a shell in {app}).
+CloseApplications=yes
+RestartApplications=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -81,6 +85,17 @@ Name: "{autodesktop}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; W
 Filename: "{app}\{#AppExeName}"; Parameters: "--version"; Flags: runhidden postinstall skipifsilent; Description: "Verify installation (fluttergo --version)"
 
 Filename: "{app}\gui\{#GuiExeName}"; Parameters: "--smoke-test"; Flags: runhidden postinstall skipifsilent; Description: "Verify Flutter Go Desktop (--smoke-test)"
+[UninstallDelete]
+; Explicit removal: the uninstaller must leave nothing behind, including the
+; CLI binary itself. Without these lines an open handle (terminal sitting in
+; the install dir, antivirus scan) can leave fluttergo.exe orphaned with no
+; error shown to the user.
+Type: files; Name: "{app}\{#AppExeName}"
+Type: filesandordirs; Name: "{app}\gui"
+Type: files; Name: "{app}\README.md"
+Type: files; Name: "{app}\LICENSE.txt"
+Type: dirifempty; Name: "{app}"
+
 [Code]
 const
   EnvKey = 'Environment';
