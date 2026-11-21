@@ -20,13 +20,13 @@ git clone https://github.com/emstronglezin-cmd/fluttergo.git
 cd fluttergo
 ```
 
-## 1. Tests de la CLI (Dart) — résultat attendu : 56/56 ✅
+## 1. Tests de la CLI (Dart) — résultat attendu : 61/61 ✅
 
 ```bash
 cd cli/fluttergo
 dart pub get      # installe les dépendances (première fois)
 dart analyze      # (optionnel) doit afficher "No issues found!"
-dart test         # lance les 56 tests (unitaires + intégration HTTP)
+dart test         # lance les 61 tests (unitaires + intégration HTTP)
 ```
 
 Ce que couvrent les tests :
@@ -76,7 +76,7 @@ mêmes sources et le même SDK sont utilisés.
 Site : <https://emstronglezin-cmd.github.io/fluttergo-site/>
 
 ```powershell
-certutil -hashfile FlutterGo-Setup-0.8.2.exe SHA256
+certutil -hashfile FlutterGo-Setup-0.11.0.exe SHA256
 # comparer avec la valeur publiée dans SHA256SUMS.txt
 ```
 
@@ -87,7 +87,7 @@ Onglet **Actions** du dépôt `emstronglezin-cmd/fluttergo` :
 - workflow **CI** — 3 jobs : *Windows build & package* (build + Inno Setup +
   install/vérification/désinstallation silencieuse), *Linux sanity*,
   *Membership portal* (`npm ci`, `npm test`, `node --check`).
-- workflow **Release** — se déclenche sur un tag `v*` (ex. `v0.8.2`) :
+- workflow **Release** — se déclenche sur un tag `v*` (ex. `v0.11.0`) :
   vérifie que tag == version `pubspec.yaml`, rebuild, re-tests, SHA256,
   publie la Release avec les binaires.
 

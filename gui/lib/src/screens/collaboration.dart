@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../brand.dart';
 import '../cli/cli_service.dart';
+import '../errors.dart';
 import '../state.dart';
 import '../state_scope.dart';
 import '../widgets.dart';
@@ -28,6 +28,11 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
   String? _hostEndpoint;
   bool _busy = false;
 
+  /// Etat de la session, affiche en clair (jamais deduit de la seule presence
+  /// d'un processus : on suit le demarrage et la sortie du CLI).
+  String _hostStatus = 'inactive';
+  String _joinStatus = 'inactive';
+
   @override
   void dispose() {
     _ip.dispose();
@@ -47,11 +52,15 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
   Future<void> _startHost() async {
     final state = AppStateScope.of(context);
     final path = state.runController.projectPath;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _hostStatus = 'starting';
+    });
     state.log(LogLevel.command, 'fluttergo host  (${path ?? 'dossier courant'})');
     try {
       final run = await state.svc.start(['host', '--all'], workingDirectory: path);
       _hostRun = run;
+      if (mounted) setState(() => _hostStatus = 'running');
       _attach(run, state, onLine: (line) {
         // The CLI prints a line like: fluttergo join 192.168.1.5:51234 --token AbCdEf123456
         final m = RegExp(r'join\s+([\d.]+):(\d+)\s+--token\s+(\S+)').firstMatch(line);
@@ -63,9 +72,11 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
         }
       });
       final code = await run.exitCode;
+      if (mounted) setState(() => _hostStatus = 'closed');
       state.log(code == 0 ? LogLevel.success : LogLevel.warn, 'Session hôte terminée (exit $code).');
     } catch (e) {
-      state.log(LogLevel.error, 'host : $e');
+      if (mounted) setState(() => _hostStatus = 'failed');
+      state.log(LogLevel.error, humanizeError(e, context: 'Session hôte'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -88,16 +99,22 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
     final endpoint = '${_ip.text.trim()}:${_port.text.trim()}';
     final args = ['join', endpoint, '--token', _token.text.trim()];
     if (_watch) args.add('--watch');
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _joinStatus = 'connecting';
+    });
     state.log(LogLevel.command, 'fluttergo ${args.join(' ')}');
     try {
       final run = await state.svc.start(args);
       _joinRun = run;
       _attach(run, state);
+      if (mounted) setState(() => _joinStatus = 'joined');
       final code = await run.exitCode;
+      if (mounted) setState(() => _joinStatus = 'left');
       state.log(code == 0 ? LogLevel.success : LogLevel.warn, 'Session join terminée (exit $code).');
     } catch (e) {
-      state.log(LogLevel.error, 'join : $e');
+      if (mounted) setState(() => _joinStatus = 'failed');
+      state.log(LogLevel.error, humanizeError(e, context: 'Connexion à la session'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -115,9 +132,11 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Collaboration', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-        const Text('Toute l’équipe itère sur LE même appareil — logs, hot reload et fichiers partagés.', style: TextStyle(color: Color(0xFF7A849E))),
-        const SizedBox(height: 16),
+        const ScreenHeader(
+          title: 'Collaboration',
+          subtitle: 'Toute l’équipe itère sur le même appareil : journaux partagés, '
+              'Hot Reload et fichiers synchronisés.',
+        ),
         Panel(
           icon: Icons.campaign_outlined,
           title: 'Host — partager un appareil',
@@ -125,12 +144,16 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
               ? TextButton.icon(onPressed: _stopHost, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Fermer la session'))
               : FilledButton.icon(onPressed: _busy ? null : _startHost, icon: const Icon(Icons.play_arrow), label: const Text('Démarrer la session (hôte)')),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(_hostRun?.isRunning == true ? 'Session en cours…' : 'Démarre le serveur d’équipe LAN et affiche le point d’accès pour les coéquipiers.', style: const TextStyle(color: Color(0xFF5A6480))),
+            _SessionStatus(
+              status: _hostStatus,
+              runningText: 'Session ouverte : les coéquipiers peuvent se connecter.',
+              idleText: 'Démarre le serveur d’équipe sur le réseau local et publie '
+                  'l’adresse à transmettre.',
+            ),
             if (_hostEndpoint != null) ...[
               const SizedBox(height: 10),
-              _CopyRow(label: 'Adresse', value: _hostEndpoint!),
-              const SizedBox(height: 6),
-              _CopyRow(label: 'Token', value: _hostToken ?? ''),
+              InfoRow(label: 'Adresse', value: _hostEndpoint!, mono: true, copyable: true),
+              InfoRow(label: 'Jeton', value: _hostToken ?? '—', mono: true, copyable: true),
               const SizedBox(height: 8),
               const Text('Transmettez adresse + token ; les coéquipiers se connectent via « Join » → ou en terminal : fluttergo join <adresse> --token <token>', style: TextStyle(fontSize: 12, color: Color(0xFF7A849E))),
             ],
@@ -143,7 +166,14 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
           trailing: _joinRun?.isRunning == true
               ? TextButton.icon(onPressed: _leave, icon: const Icon(Icons.logout), label: const Text('Se déconnecter'))
               : FilledButton.icon(onPressed: _busy ? null : _join, icon: const Icon(Icons.link), label: const Text('Se connecter')),
-          child: Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _SessionStatus(
+              status: _joinStatus,
+              runningText: 'Connecté à la session de l’hôte.',
+              idleText: 'Renseignez l’adresse et le jeton affichés par l’hôte.',
+            ),
+            const SizedBox(height: 12),
+            Wrap(spacing: 10, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
             SizedBox(width: 150, child: TextField(controller: _ip, decoration: const InputDecoration(labelText: 'IP de l’hôte'))),
             SizedBox(width: 90, child: TextField(controller: _port, decoration: const InputDecoration(labelText: 'Port'), keyboardType: TextInputType.number)),
             SizedBox(width: 210, child: TextField(controller: _token, decoration: const InputDecoration(labelText: 'Jeton'))),
@@ -152,6 +182,7 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
               selected: _watch,
               onSelected: (v) => setState(() => _watch = v),
             ),
+            ]),
           ]),
         ),
         const SizedBox(height: 12),
@@ -161,24 +192,41 @@ class _CollaborationScreenState extends State<CollaborationScreen> {
   }
 }
 
-class _CopyRow extends StatelessWidget {
-  const _CopyRow({required this.label, required this.value});
-  final String label, value;
+/// Ligne d'état de session : pastille + phrase (état réel, pas une icône seule).
+class _SessionStatus extends StatelessWidget {
+  const _SessionStatus({
+    required this.status,
+    required this.runningText,
+    required this.idleText,
+  });
+
+  final String status;
+  final String runningText;
+  final String idleText;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: const Color(0xFFF0F2F8), borderRadius: BorderRadius.circular(8)),
-      child: Row(children: [
-        SizedBox(width: 70, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w800, color: Brand.navy))),
-        Expanded(child: SelectableText(value, style: const TextStyle(fontFamily: 'Consolas'))),
-        IconButton(
-          tooltip: 'Copier',
-          icon: const Icon(Icons.copy, size: 18),
-          onPressed: () => Clipboard.setData(ClipboardData(text: value)),
+    final (color, text) = switch (status) {
+      'running' || 'joined' => (Brand.ok, runningText),
+      'starting' || 'connecting' => (Brand.amber, 'Connexion en cours…'),
+      'closed' || 'left' => (Brand.inkSoft, 'Session terminée.'),
+      'failed' => (Brand.bad, 'La session n’a pas pu démarrer : voir la console.'),
+      _ => (Brand.inkFaint, idleText),
+    };
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.only(top: 5),
+        child: Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-      ]),
-    );
+      ),
+      const SizedBox(width: 9),
+      Expanded(
+        child: Text(text,
+            style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft, height: 1.4)),
+      ),
+    ]);
   }
 }

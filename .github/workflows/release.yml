@@ -55,6 +55,13 @@ jobs:
             Write-Error "Tag version ${{ steps.tag.outputs.version }} != pubspec.yaml version $pubspec. Bump pubspec.yaml AND lib/src/version.dart before tagging."
             exit 1
           }
+          # The desktop app displays its own version: it must match the tag too.
+          $gui = ((Select-String -Path gui/pubspec.yaml -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim() -split '\+')[0]
+          $brand = (Select-String -Path gui/lib/src/brand.dart -Pattern "appVersion = '([^']+)'").Matches[0].Groups[1].Value
+          if ($gui -ne '${{ steps.tag.outputs.version }}' -or $brand -ne '${{ steps.tag.outputs.version }}') {
+            Write-Error "GUI version mismatch: gui/pubspec.yaml=$gui, Brand.appVersion=$brand, tag=${{ steps.tag.outputs.version }}"
+            exit 1
+          }
 
       - name: Build CLI (pub get + analyze + test + compile exe + smoke test)
         run: powershell -ExecutionPolicy Bypass -File scripts/build_windows.ps1

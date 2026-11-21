@@ -8,7 +8,11 @@ import '../widgets.dart';
 
 enum _Filter { all, info, warn, error }
 
-/// Console intégrée : suivez toutes les opérations sans ouvrir un terminal.
+/// Console : historique de toutes les opérations, filtrable et copiable.
+///
+/// Deux sources sont réunies ici : les opérations globales (diagnostic,
+/// détection, commandes) et la sortie de la session d'exécution en cours.
+/// C'est le même contenu que les journaux du CLI, sans terminal à ouvrir.
 class ConsoleScreen extends StatefulWidget {
   const ConsoleScreen({super.key});
 
@@ -18,63 +22,100 @@ class ConsoleScreen extends StatefulWidget {
 
 class _ConsoleScreenState extends State<ConsoleScreen> {
   _Filter _filter = _Filter.all;
+  bool _includeSession = true;
 
-  bool _keep(LogEntry e) => switch (_filter) {
+  bool _keep(LogEntry entry) => switch (_filter) {
         _Filter.all => true,
-        _Filter.info => e.level == LogLevel.info || e.level == LogLevel.command || e.level == LogLevel.success,
-        _Filter.warn => e.level == LogLevel.warn,
-        _Filter.error => e.level == LogLevel.error,
+        _Filter.info => entry.level == LogLevel.info ||
+            entry.level == LogLevel.command ||
+            entry.level == LogLevel.success,
+        _Filter.warn => entry.level == LogLevel.warn,
+        _Filter.error => entry.level == LogLevel.error,
       };
+
+  Future<void> _copy(List<LogEntry> entries) async {
+    final text = entries
+        .map((e) => '[${e.level.name.toUpperCase()}] ${e.message}')
+        .join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${entries.length} ligne(s) copiées dans le presse-papiers.')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
-    final entries = state.logs.where(_keep).toList();
+    final session = state.runController.lines;
+    final entries = <LogEntry>[
+      ...state.logs,
+      if (_includeSession && session.isNotEmpty) ...[
+        LogEntry(LogLevel.command, '--- Session en cours (Projet Flutter) ---'),
+        ...session,
+      ],
+    ].where(_keep).toList();
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        ScreenHeader(
+          title: 'Console',
+          subtitle: '${entries.length} ligne(s) affichée(s) · ${state.logs.length} opération(s) '
+              'enregistrée(s)',
+          actions: [
+            SegmentedButton<_Filter>(
+              segments: const [
+                ButtonSegment(value: _Filter.all, label: Text('Tout')),
+                ButtonSegment(value: _Filter.info, label: Text('Infos')),
+                ButtonSegment(value: _Filter.warn, label: Text('Alertes')),
+                ButtonSegment(value: _Filter.error, label: Text('Erreurs')),
+              ],
+              selected: {_filter},
+              showSelectedIcon: false,
+              onSelectionChanged: (s) => setState(() => _filter = s.first),
+            ),
+            OutlinedButton.icon(
+              onPressed: entries.isEmpty ? null : () => _copy(entries),
+              icon: const Icon(Icons.copy_all, size: 17),
+              label: const Text('Copier'),
+            ),
+            OutlinedButton.icon(
+              onPressed: state.logs.isEmpty ? null : state.clearLogs,
+              icon: const Icon(Icons.delete_outline, size: 17),
+              label: const Text('Effacer'),
+            ),
+          ],
+        ),
         Row(children: [
-          const Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Console', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-              Text('Historique temps réel de toutes les opérations.', style: TextStyle(color: Color(0xFF7A849E))),
+          Switch(
+            value: _includeSession,
+            onChanged: (v) => setState(() => _includeSession = v),
+          ),
+          const SizedBox(width: 8),
+          const Text('Inclure la session d’exécution',
+              style: TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
+          const Spacer(),
+          if (state.runController.isRunning)
+            Row(children: [
+              const Icon(Icons.bolt, size: 15, color: Brand.amber),
+              const SizedBox(width: 5),
+              Text('Session active : ${state.runController.projectName ?? 'projet'}',
+                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
             ]),
-          ),
-          SegmentedButton<_Filter>(
-            segments: const [
-              ButtonSegment(value: _Filter.all, label: Text('Tous')),
-              ButtonSegment(value: _Filter.info, label: Text('Infos')),
-              ButtonSegment(value: _Filter.warn, label: Text('Avert.')),
-              ButtonSegment(value: _Filter.error, label: Text('Erreurs')),
-            ],
-            selected: {_filter},
-            onSelectionChanged: (s) => setState(() => _filter = s.first),
-          ),
-          const SizedBox(width: 10),
-          IconButton.filledTonal(
-            tooltip: 'Copier les logs',
-            onPressed: entries.isEmpty ? null : () {
-              Clipboard.setData(ClipboardData(text: entries.map((e) => e.message).join('\n')));
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Logs copiés dans le presse-papier')));
-            },
-            icon: const Icon(Icons.copy_all),
-          ),
-          IconButton.filledTonal(
-            tooltip: 'Effacer',
-            onPressed: state.logs.isEmpty ? null : state.clearLogs,
-            icon: const Icon(Icons.delete_outline),
-          ),
         ]),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         Expanded(
           child: entries.isEmpty
-              ? const Center(child: Text('Console vide — les opérations apparaîtront ici.', style: TextStyle(color: Color(0xFF9AA3BD))))
-              : Panel(
-                  icon: Icons.terminal,
-                  title: 'Sortie (${entries.length} lignes)',
-                  child: LogView(entries: entries, maxLines: 500),
-                ),
+              ? const Card(
+                  child: EmptyState(
+                    icon: Icons.terminal,
+                    title: 'Console vide',
+                    message: 'Les opérations lancées depuis Flutter Go (diagnostic, détection '
+                        'des appareils, connexions, partage, exécution) apparaîtront ici.',
+                  ),
+                )
+              : LogView(entries: entries, maxLines: 1000),
         ),
       ]),
     );

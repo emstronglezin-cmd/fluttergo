@@ -86,7 +86,8 @@ le quotidien ensuite est sur Windows. »
 
 ### 9. (9:30) Qualité qui sera auditée
 - `docs/MANUEL.md` — manuel FR complet install + usage.
-- `dart test` → **56/56** ; portail web → **17/17** ; CI Windows + Linux + portail
+- `dart test` → **61/61** ; Desktop `flutter test` → **46/46** ; portail web → **17/17** ;
+  CI Windows + Linux + Desktop + portail
   verts sur GitHub Actions (install silencieuse vérifiée en CI).
 - SHA256 publiés avec chaque binaire ; installateur signé par le pipeline CI
   (non signé EV — le dire franchement si on demande SmartScreen).

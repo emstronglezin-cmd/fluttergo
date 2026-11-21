@@ -1,7 +1,7 @@
 name: fluttergo_desktop
 description: Flutter Go — centre de contrôle desktop (Flutter for Windows) pilote le CLI officiel.
 publish_to: 'none'
-version: 0.10.0+1
+version: 0.11.0+2
 
 environment:
   sdk: '>=3.5.0 <4.0.0'

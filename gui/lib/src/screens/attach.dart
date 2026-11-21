@@ -61,13 +61,15 @@ class _AttachScreenState extends State<AttachScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('iPhone / Attach', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-        const Text('Après une installation initiale depuis macOS, devenez autonome depuis Windows.', style: TextStyle(color: Color(0xFF7A849E))),
-        const SizedBox(height: 16),
-        Panel(
+        const ScreenHeader(
+          title: 'iPhone / Attach',
+          subtitle: 'Après une installation initiale depuis macOS, développez au quotidien '
+              'depuis Windows.',
+        ),
+        const Panel(
           icon: Icons.verified_user_outlined,
           title: 'Ce qui est possible — et ce qui ne l’est pas',
-          child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _Badge(ok: true, text: 'Développer au quotidien depuis Windows : attach + Hot Reload sur l’iPhone, via Wi-Fi.'),
             SizedBox(height: 6),
             _Badge(ok: true, text: 'Découverte automatique de l’app si elle est lancée sur le réseau local.'),
@@ -86,10 +88,10 @@ class _AttachScreenState extends State<AttachScreen> {
           trailing: _run?.isRunning == true
               ? TextButton.icon(onPressed: _stop, icon: const Icon(Icons.stop_circle_outlined), label: const Text('Arrêter'))
               : FilledButton.icon(onPressed: _busy ? null : _attach, icon: const Icon(Icons.link), label: const Text('Détecter et se connecter à l’app')),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('L’app doit être déjà installée et lancée sur l’iPhone (install initiale depuis le Mac), PC et iPhone sur le même Wi-Fi.'),
-            const SizedBox(height: 6),
-            const Text('Si rien n’est détecté automatiquement, utilisez « fluttergo attach <deviceId> » en console avec l’id affiché par flutter devices.', style: TextStyle(fontSize: 12, color: Color(0xFF7A849E))),
+          child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('L’app doit être déjà installée et lancée sur l’iPhone (install initiale depuis le Mac), PC et iPhone sur le même Wi-Fi.'),
+            SizedBox(height: 6),
+            Text('Si rien n’est détecté automatiquement, utilisez « fluttergo attach <deviceId> » en console avec l’id affiché par flutter devices.', style: TextStyle(fontSize: 12, color: Color(0xFF7A849E))),
           ]),
         ),
         const SizedBox(height: 12),

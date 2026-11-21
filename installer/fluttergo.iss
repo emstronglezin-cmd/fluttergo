@@ -33,7 +33,7 @@
 AppId={{7F3D9A52-1B7C-4E7D-9C1E-8A4B2D6C0E9F}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#AppName} Desktop {#AppVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
@@ -71,10 +71,12 @@ Source: "..\README.md"; DestDir: "{app}"; DestName: "README.md"; Flags: ignoreve
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\Flutter Go"; Filename: "powershell.exe"; Parameters: "-NoExit -Command ""& '{app}\{#AppExeName}' --version; Write-Host 'Type: fluttergo doctor'"""; WorkingDir: "{app}"; Tasks: startmenu; IconFilename: "{app}\gui\{#GuiExeName}"
+; IconFilename is always set explicitly to the Flutter Go icon installed with
+; the app, so no shortcut can fall back to a generic or foreign icon.
+Name: "{userprograms}\Flutter Go"; Filename: "powershell.exe"; Parameters: "-NoExit -Command ""& '{app}\{#AppExeName}' --version; Write-Host 'Type: fluttergo doctor'"""; WorkingDir: "{app}"; Tasks: startmenu; IconFilename: "{app}\gui\{#GuiExeName}"; IconIndex: 0
 
-Name: "{userprograms}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: startmenu
-Name: "{autodesktop}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: desktopicon
+Name: "{userprograms}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: startmenu; IconFilename: "{app}\gui\{#GuiExeName}"; IconIndex: 0
+Name: "{autodesktop}\Flutter Go Desktop"; Filename: "{app}\gui\{#GuiExeName}"; WorkingDir: "{app}\gui"; Tasks: desktopicon; IconFilename: "{app}\gui\{#GuiExeName}"; IconIndex: 0
 [Run]
 Filename: "{app}\{#AppExeName}"; Parameters: "--version"; Flags: runhidden postinstall skipifsilent; Description: "Verify installation (fluttergo --version)"
 

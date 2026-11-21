@@ -78,13 +78,15 @@ class _WirelessConnectScreenState extends State<WirelessConnectScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Connexion sans fil', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-        const Text('Développer sans câble, via le réseau local. Même réseau Wi-Fi obligatoire.', style: TextStyle(color: Color(0xFF7A849E))),
-        const SizedBox(height: 16),
-        Panel(
+        const ScreenHeader(
+          title: 'Connexion sans fil',
+          subtitle: 'Développer sans câble, via le réseau local. Le PC et le téléphone '
+              'doivent être sur le même réseau Wi-Fi.',
+        ),
+        const Panel(
           icon: Icons.looks_one,
           title: 'Méthode A — Android 11+ « Débogage sans fil » (code d’appairage)',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             WizardStep(n: 1, text: 'PC et téléphone sur le MÊME réseau Wi-Fi (attention : un hotspot peut isoler les clients entre eux).'),
             WizardStep(n: 2, text: 'Téléphone : Options développeur → Débogage sans fil → « Associer l’appareil avec un code d’appairage ».'),
             WizardStep(n: 3, text: 'Sur l’écran d’appairage, relevez l’IP et le PORT D’APPAIRAGE affichés à côté du code — ce port n’est PAS 5555.'),
@@ -109,15 +111,16 @@ class _WirelessConnectScreenState extends State<WirelessConnectScreen> {
               OutlinedButton.icon(onPressed: _busy ? null : _disconnect, icon: const Icon(Icons.link_off), label: const Text('Déconnecter')),
             ]),
             const SizedBox(height: 8),
-            const Text('Le port d’appairage change à chaque session ; le port 5555 persiste après un premier « fluttergo wifi » (bascule USB → TCP/IP effectuée par le CLI).',
-                style: TextStyle(fontSize: 12, color: Color(0xFF7A849E))),
+            const Text('Le port d’appairage change à chaque session ; le port 5555 persiste '
+                'après un premier « fluttergo wifi » (bascule USB → TCP/IP effectuée par le CLI).',
+                style: TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.4)),
           ]),
         ),
         const SizedBox(height: 12),
-        Panel(
+        const Panel(
           icon: Icons.usb,
           title: 'Méthode B — TCP/IP via USB (tous Android)',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Branchez une première fois en USB, puis utilisez « Basculer en sans fil » : le CLI passe l’appareil en TCP/IP sur 5555 et le reconnecte sans fil.'),
             SizedBox(height: 6),
             Text('Déjà appairé ? « Se connecter » avec IP:5555 suffit — pas besoin de re-scanner le code.', style: TextStyle(fontSize: 12, color: Color(0xFF7A849E))),

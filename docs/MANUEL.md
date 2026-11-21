@@ -1,6 +1,6 @@
 # Flutter Go — Manuel d'installation et d'utilisation
 
-**Version du document :** alignée sur Flutter Go **v0.8.2** (2026-11-13)
+**Version du document :** alignée sur Flutter Go **v0.11.0** (2026-11-21)
 **Dépôt :** https://github.com/emstronglezin-cmd/fluttergo (privé — accès sur invitation)
 **Site public / téléchargement :** https://emstronglezin-cmd.github.io/fluttergo-site/
 **Licence :** MIT — gratuit, utilisable et modifiable librement
@@ -128,7 +128,7 @@ La commande `fluttergo` est alors dans `~/.pub-cache/bin` — ajoutez-le au PATH
 ### 3.3 Vérification après installation
 
 ```bash
-fluttergo --version     # ex. « Flutter Go CLI 0.8.2 »
+fluttergo --version     # ex. « Flutter Go CLI 0.11.0 »
 fluttergo doctor        # diagnostic complet
 ```
 
@@ -399,7 +399,7 @@ exige un nouveau build signé → retour ponctuel sur le Mac ; compte Apple
 
 ```bash
 fluttergo help        # idem --help / -h
-fluttergo --version   # ex. Flutter Go CLI 0.8.2
+fluttergo --version   # ex. Flutter Go CLI 0.11.0
 ```
 
 ---
@@ -529,7 +529,7 @@ Keep-a-Changelog.
 ### 7.4 Release (mainteneurs)
 
 ```bash
-git tag v0.8.2 && git push origin v0.8.2
+git tag v0.11.0 && git push origin v0.11.0
 ```
 
 Le workflow `release.yml` : vérifie tag ↔ pubspec, rebuild, re-teste,

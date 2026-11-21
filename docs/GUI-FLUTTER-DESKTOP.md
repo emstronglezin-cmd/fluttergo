@@ -1,12 +1,12 @@
-# Flutter Go — Interface graphique (spec produit, livrée en **v0.9.0**, renforcée en **v0.10.0**)
+# Flutter Go Desktop — architecture et périmètre
 
-> **Statut : LIVRÉE (v0.9.0 → 0.10.0, mise à jour 2026-11-17)** — l'application est dans `gui/`
+> **Statut : livrée, en version 0.11.0 (mise à jour 2026-11-21)** — l'application est dans `gui/`
 > (Flutter for Windows), bundlée par l'installateur dans `{app}\gui\`,
 > raccourcis Menu Démarrer / Bureau, `--smoke-test` post-install vérifié en CI.
 > Le CLI reste utilisable seul ; la GUI l'orchestre, elle ne le remplace pas.
 >
 > **Validé** : build Linux + X11 (lancement réel, écrans capturés),
-> `flutter analyze` (0 erreur/0 warning), 16/16 tests (parseurs JSON +
+> `flutter analyze` (aucune issue), 46/46 tests (parseurs JSON, widgets,
 > widget tests), CI Windows (build Release + smoke test + install silencieuse).
 > **NON encore validé sur matériel réel** : cycle run + Hot Reload sur
 > téléphone Android, appairage Wi-Fi réel, build + QR + installation de
@@ -123,7 +123,7 @@ v0.9.0 public (post-lancement/cession).
 
 ## Checklist de réalisation (ordre imposé) — état v0.9.0
 
-- [x] CLI : `--json` sur `doctor` + `devices` (avec tests 56/56 verts)
+- [x] CLI : `--json` sur `doctor` + `devices` (avec tests 61/61 verts)
 - [x] `gui/` scaffold Flutter for Windows + localisation du CLI
       (réglage manuel → `FLUTTERGO_CLI` → PATH → installation standard)
 - [x] `cli_service` + Vue diagnostic (feux tricolores) + appareils

@@ -31,13 +31,15 @@ class _UsbConnectScreenState extends State<UsbConnectScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Connexion USB', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-        const Text('Le parcours recommandé pour débuter : un câble, trois réglages sur le téléphone.', style: TextStyle(color: Color(0xFF7A849E))),
-        const SizedBox(height: 16),
-        Panel(
+        const ScreenHeader(
+          title: 'Connexion USB',
+          subtitle: 'Le parcours recommandé pour débuter : un câble et trois réglages '
+              'sur le téléphone.',
+        ),
+        const Panel(
           icon: Icons.usb,
           title: 'Étapes sur votre téléphone',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             WizardStep(n: 1, text: 'Branchez le téléphone au PC avec un câble de DONNÉES (un câble charge-seule ne transmet aucune donnée).'),
             WizardStep(n: 2, text: 'Sur le téléphone : Paramètres → À propos du téléphone → tapez 7 fois « Numéro de build » pour activer les Options développeur.'),
             WizardStep(n: 3, text: 'Activez le « Débogage USB » dans Options développeur.'),
@@ -79,9 +81,10 @@ class _UsbConnectScreenState extends State<UsbConnectScreen> {
             child: Text(state.devicesError!, style: const TextStyle(color: Brand.bad)),
           ),
         const SizedBox(height: 6),
-        const Text('Si le téléphone n’apparaît pas : vérifiez la popup USB, essayez un autre câble, puis Redémarrer le serveur adb : '
-            '« adb kill-server » puis « adb start-server » dans la console.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF7A849E))),
+        const Text('Si le téléphone n’apparaît pas : vérifiez la fenêtre d’autorisation USB, '
+            'essayez un autre câble (certains ne font que charger), puis utilisez « Redémarrer '
+            'le serveur adb » depuis le Diagnostic.',
+            style: TextStyle(fontSize: 12, color: Brand.inkSoft)),
         const SizedBox(height: 12),
         ValueListenableBuilder<List<String>>(
           valueListenable: _log,

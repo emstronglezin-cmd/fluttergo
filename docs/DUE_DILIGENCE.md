@@ -1,6 +1,6 @@
 # Flutter Go — Dossier de due diligence (cession / acquisition)
 
-_Dernière mise à jour : 2026-11-17 · Version évaluée : v0.10.0_
+_Dernière mise à jour : 2026-11-21 · Version évaluée : v0.11.0_
 _Document interne — destiné aux parties en négociation (repreneur, investisseur), sous NDA le cas échéant._
 
 > **Règle absolue de ce document : aucune valeur n'est inventée.** Toutes les
@@ -29,8 +29,8 @@ GitHub Pages ; Release GitHub privée (dépôt principal privé).
 
 | Actif | Description | État |
 |---|---|---|
-| Code source CLI (`cli/fluttergo`) | Dart pur ; commands `doctor/devices/run/wifi/share/host/join/attach/…` | ✅ tests 56/56 verts |
-| Application Desktop (`gui/`, Flutter for Windows) | GUI 10 écrans pilotant le CLI ; bundlée par l'installateur | ✅ compilée (CI Windows) ; 16/16 tests ; **non testée sur poste utilisateur réel** |
+| Code source CLI (`cli/fluttergo`) | Dart pur ; commands `doctor/devices/run/wifi/share/host/join/attach/…` | ✅ 61/61 tests verts, `dart analyze` sans issue |
+| Application Desktop (`gui/`, Flutter for Windows) | GUI 10 écrans pilotant le CLI ; bundlée par l'installateur | ✅ compilée (CI Windows) ; 46/46 tests dont rendu des 10 écrans à 3 largeurs ; **non testée sur poste utilisateur réel** |
 | Installateur Windows (`installer/fluttergo.iss`) | Inno Setup ; installation par utilisateur, opt-in PATH, désinstallation propre | ✅ vérifié en CI (install silencieuse + désinstallation) |
 | Pipeline CI/CD (`.github/workflows`) | `ci.yml` (Windows + Linux + GUI), `release.yml` (tag `v*` → Release + SHA256) | ✅ vert sur `main` |
 | Portail Pro (`web/`) | Node/Express + SQLite ; inscription, session, offre Pro **1,00 €/mois**, webhook HMAC idempotent, démo ou prod (SasPay) | ✅ 17/17 tests ; contrat SasPay **à confirmer** |
@@ -44,7 +44,7 @@ Actifs **hors périmètre** sauf accord explicite : comptes SasPay, domaine
 
 ## 3. Qualité technique vérifiée (constat, pas promesse)
 
-- **Tests** : CLI `dart test` → **56/56** ; GUI `flutter test` → **16/16**
+- **Tests** : CLI `dart test` → **61/61** ; GUI `flutter test` → **46/46**
   (parseurs JSON + widget tests) ; portal web `node --test` → **17/17** ;
   `npm audit` → **0 vulnérabilité**.
 - **CI** : build Windows + packaging Inno Setup + vérification silencieuse

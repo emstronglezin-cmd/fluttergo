@@ -4,6 +4,75 @@ Toutes les évolutions notables de Flutter Go sont documentées ici.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/) ;
 versionnement sémantique.
 
+## [0.11.0] - 2026-11-21
+
+### Modifié — Identité visuelle : nouvelle marque « Link Go »
+- Le logo « Comet Link » de la 0.10.0 laissait le rayon traverser l'écran du
+  moniteur et se lisait comme un « 0 » à 16 px. Il est **remplacé** par
+  « Link Go » : anneau hexagonal (le maillon, donc la connexion entre les
+  appareils) et chevron ambre (le « go », l'action).
+- Chaque déclinaison est **rasterisée depuis le vecteur** (CairoSVG) au lieu
+  d'être réduite depuis un bitmap unique : l'entaille centrale reste nette à
+  16 px comme à 1024 px.
+- Nouvelles variantes documentées : `fluttergo_mark_on_light.png`,
+  `fluttergo_mark_on_dark.png` (marque seule, fonds clair et sombre).
+- `brand/GUIDELINES.md` réécrit : concept, palette, tableau des emplacements
+  d'intégration (fenêtre, barre des tâches, raccourcis, installateur,
+  désinstalleur, site) et procédure de régénération.
+
+### Modifié — Flutter Go Desktop : finition commerciale
+- **Thème unifié** (`lib/src/brand.dart`) : palette unique, typographie
+  explicite dans chaque style (un style de bouton n'hérite pas du `fontFamily`
+  global — le rendu retombait sur une police de substitution hors Windows),
+  états désactivés lisibles, thèmes de champs, de puces et de notifications.
+- **Bandeau de contexte permanent** : état du diagnostic, appareils prêts et
+  accès console visibles depuis n'importe quel écran.
+- **Tableau de bord repensé** : bandeau de synthèse qui dit quoi faire
+  ensuite (CLI absent → diagnostic → appareil → projet → tout est prêt), KPIs
+  mesurés, liste des appareils réellement confirmés.
+- **Diagnostic actionnable** : pour chaque contrôle en échec, la cause
+  mesurée, ce que cela empêche, puis les corrections ordonnées. Une seule
+  action est exécutable en un clic (redémarrer le serveur adb : effet sûr et
+  réversible) ; les autres sont fournies comme commandes à copier, jamais
+  lancées à votre place. Les URL de documentation sont présentées comme des
+  liens, pas comme des commandes.
+- **Appareils** : transport déduit de l'identifiant adb (USB / Wi-Fi /
+  émulateur / navigateur), états « non autorisé » et « hors ligne » traités
+  avec l'instruction correspondante, actualisation automatique toutes les 12 s
+  tant que l'écran est ouvert (aucun sondage ailleurs).
+- **Partage APK** : l'URL vient du CLI (jamais reconstruite), un test TCP réel
+  vérifie que le serveur répond avant de laisser croire que le QR code
+  fonctionne, et le serveur est arrêté en quittant l'écran.
+- **Console** : filtre, inclusion de la sortie de session en cours, copie des
+  lignes filtrées, défilement automatique.
+- **Paramètres** : le chemin manuel du CLI est désormais **vérifié**
+  (`--version`) avant d'être retenu, avec retour explicite en cas d'échec.
+- **Collaboration** : états de session lisibles (démarrage, active, terminée,
+  échec) au lieu d'une simple présence de processus ; jeton et adresse
+  copiables.
+- Messages d'erreur traduits en français utile (`lib/src/errors.dart`) au lieu
+  d'exceptions brutes de processus.
+
+### Corrigé — Mise en page
+- Trois débordements réels (`RenderFlex overflowed`) sur les écrans Appareils,
+  Console et Paramètres, révélés par le nouveau test responsive.
+- Accès au contexte dans `dispose()` (écran Appareils) : référence conservée
+  hors de l'arbre.
+- Doublon d'étiquette « Émulateur » sur la liste des appareils.
+
+### Ajouté — Tests
+- `gui/test/responsive_test.dart` : les 10 écrans sont rendus à 1500, 1240 et
+  980 px de large ; tout débordement fait échouer le test.
+- `gui/test/_screenshots_test.dart` : génère les captures de documentation
+  depuis le moteur Flutter réel (polices du SDK chargées), pour que les images
+  publiées soient exactement le rendu du code.
+- Garde-fou de version dans `scripts/build_gui_windows.ps1` et dans
+  `release.yml` : CLI, GUI, `Brand.appVersion` et tag doivent coïncider.
+
+### Modifié — Installateur
+- `IconFilename` explicite sur **tous** les raccourcis (aucune icône générique
+  possible), `UninstallDisplayIcon` conservé, `AppVerName` au nom du produit.
+
 ## [0.10.0] - 2026-11-17
 
 ### Ajouté — Identité visuelle Flutter Go (remplace l'héritage Flutter)

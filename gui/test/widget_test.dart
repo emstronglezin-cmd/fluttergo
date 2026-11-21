@@ -50,19 +50,24 @@ void main() {
 
   testWidgets('la navigation est repliée (icônes) sur fenêtre étroite', (tester) async {
     await pumpApp(tester, size: const Size(900, 700));
-    expect(find.text('FLUTTER GO'), findsOneWidget);
+    // Rail replié : la marque reste visible, le wordmark est masqué.
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(NavigationRail), matching: find.byType(Image)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Diagnostic : bouton LANCER LE DIAGNOSTIC et contrôles affichés', (tester) async {
     await pumpApp(tester);
     await tapRail(tester, 'Diagnostic');
-    expect(find.text('LANCER LE DIAGNOSTIC'), findsOneWidget);
+    expect(find.text('Lancer le diagnostic'), findsWidgets);
   });
 
   testWidgets('Diagnostic : le rapport affiche les pastilles par contrôle', (tester) async {
     await pumpApp(tester);
     await tapRail(tester, 'Diagnostic');
-    await tester.tap(find.text('LANCER LE DIAGNOSTIC'));
+    await tester.tap(find.text('Lancer le diagnostic').first);
     await tester.pumpAndSettle();
     expect(find.text('Flutter'), findsOneWidget);
     expect(find.text('ADB'), findsOneWidget);
@@ -90,8 +95,8 @@ void main() {
   testWidgets('Partage APK : écran avec génération APK + serveur', (tester) async {
     await pumpApp(tester);
     await tapRail(tester, 'Partage APK');
-    expect(find.text('Partager l’application'), findsOneWidget);
-    expect(find.textContaining('Générer l’APK'), findsOneWidget);
+    expect(find.text('Partage APK'), findsWidgets);
+    expect(find.textContaining('Générer l’APK'), findsWidgets);
   });
 
   testWidgets('Projet Flutter : sélection de dossier proposée', (tester) async {
@@ -104,12 +109,13 @@ void main() {
   testWidgets('Console : panneau de logs partagé affiché', (tester) async {
     await pumpApp(tester);
     await tapRail(tester, 'Console');
-    expect(find.text('Historique temps réel de toutes les opérations.'), findsOneWidget);
+    expect(find.textContaining('ligne(s) affichée(s)'), findsOneWidget);
   });
 
   testWidgets('Paramètres : section de détection du CLI', (tester) async {
     await pumpApp(tester);
     await tapRail(tester, 'Paramètres');
     expect(find.text('Flutter Go CLI'), findsOneWidget);
+    expect(find.text('Chemin manuel'), findsOneWidget);
   });
 }

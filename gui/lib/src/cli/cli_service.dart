@@ -112,6 +112,26 @@ class CliService {
     return r?.$1;
   }
 
+  /// Runs an arbitrary executable (adb, flutter, powershell…) once and
+  /// returns its exit code and output. Used by the corrective actions the
+  /// diagnostic proposes; never builds a shell string.
+  Future<({int code, String stdout, String stderr})> runProcess(
+    String executable,
+    List<String> args, {
+    Duration timeout = const Duration(seconds: 60),
+  }) async {
+    final result = await Process.run(executable, args,
+            stdoutEncoding: utf8, stderrEncoding: utf8)
+        .timeout(timeout, onTimeout: () {
+      throw TimeoutException('$executable ${args.join(' ')} : délai dépassé');
+    });
+    return (
+      code: result.exitCode,
+      stdout: (result.stdout as String?) ?? '',
+      stderr: (result.stderr as String?) ?? '',
+    );
+  }
+
   /// Long-running command (run/host/join/share…). Returns the CliRun whose
   /// [CliRun.lines] stream emits combined stdout+stderr lines.
   Future<CliRun> start(List<String> args, {String? workingDirectory}) async {

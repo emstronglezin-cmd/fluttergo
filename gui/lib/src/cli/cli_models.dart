@@ -47,6 +47,11 @@ class DoctorReport {
   }
 }
 
+/// Comment un appareil est relié au poste. Déduit de l'identifiant publié par
+/// adb / flutter : un identifiant `ip:port` est une connexion réseau, un
+/// identifiant `emulator-NNNN` un émulateur, le reste un câble USB.
+enum DeviceTransport { usb, wireless, emulator, web, unknown }
+
 /// One device entry from `fluttergo devices --json`.
 class DeviceEntry {
   DeviceEntry({
@@ -68,6 +73,29 @@ class DeviceEntry {
 
   /// Detector that produced the entry ('flutter' | 'adb').
   final String source;
+
+  /// Transport réel, déduit de l'identifiant (aucune supposition sur l'état).
+  DeviceTransport get transport {
+    if (platform.startsWith('web')) return DeviceTransport.web;
+    if (emulator || id.startsWith('emulator-')) return DeviceTransport.emulator;
+    if (RegExp(r'^\d{1,3}(\.\d{1,3}){3}:\d+$').hasMatch(id)) {
+      return DeviceTransport.wireless;
+    }
+    if (id.contains(':')) return DeviceTransport.wireless;
+    return DeviceTransport.usb;
+  }
+
+  /// `true` si adb confirme l'appareil comme utilisable (et non autorisé ou
+  /// hors ligne) : seul cet état autorise un lancement.
+  bool get usable => state == 'device';
+
+  String get transportLabel => switch (transport) {
+        DeviceTransport.usb => 'USB',
+        DeviceTransport.wireless => 'Wi-Fi',
+        DeviceTransport.emulator => 'Émulateur',
+        DeviceTransport.web => 'Navigateur',
+        DeviceTransport.unknown => 'Inconnu',
+      };
 
   factory DeviceEntry.fromJson(Map<String, dynamic> json) => DeviceEntry(
         name: json['name'] as String? ?? '?',

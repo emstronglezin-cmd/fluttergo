@@ -1,65 +1,65 @@
 <p align="center">
-  <img src="brand/fluttergo_mark.png" alt="Flutter Go — deux appareils reliés par un rayon ambre" width="110">
+  <img src="brand/fluttergo_mark.png" alt="Flutter Go — anneau hexagonal et chevron ambre" width="104">
 </p>
 
-# Flutter Go
+<h1 align="center">Flutter Go</h1>
 
-**L'expérience « Expo Go » pour Flutter.** Une CLI simple qui donne à vos projets
-Flutter un cycle de développement instantané : détection d'environnement,
-liste des appareils, et **Hot Reload automatique** dès que vous sauvegardez.
+<p align="center">
+  <strong>Le poste de pilotage Flutter pour Windows.</strong><br>
+  Détecter l'environnement, connecter un téléphone, lancer avec Hot&nbsp;Reload,
+  partager l'APK par QR&nbsp;code — sans terminal.
+</p>
 
-> 100 % gratuit et open source (licence MIT).
+<p align="center">
+  <a href="LICENSE">Licence MIT</a> ·
+  Flutter Go Desktop v0.11.0 ·
+  CLI Dart 3.5+
+</p>
 
-## Fonctionnalités
+---
 
-- 🖥️ **Flutter Go Desktop (Windows)** — une app graphique dédiée aux
-  débutants : diagnostic visuel (feux tricolores), détection USB/sans fil
-  guidée, lancement de projet avec **Hot Reload / Hot Restart** toujours
-  accessibles, partage APK par **QR code**, collaboration en équipe,
-  console intégrée — le tout piloté par le **vrai CLI** (`gui/`)
-- `fluttergo doctor` — diagnostic complet de votre environnement
-  (Flutter, Dart, ADB, Android SDK, licences, toolchain iOS)
-- `fluttergo devices` — liste vos appareils connectés (mobiles, Chrome, Edge…)
-- `fluttergo run` — lance votre app avec **Hot Reload automatique**
-  sur un ou PLUSIEURS appareils simultanément (watcher intelligent,
-  reconnexion auto par appareil) + Hot Restart global 🔥
-- **Reconnexion automatique** — débranchez votre téléphone en plein session :
-  Flutter Go attend son retour et relance tout seul (Phase 5) 🔁
-- **Connexion Wi-Fi sans câble** — `fluttergo wifi` bascule votre téléphone en
-  mode sans fil en une commande ; ensuite, plus jamais de câble 📶
-- **Installation par QR code** — `fluttergo share` compile votre app et
-  affiche un QR code : scannez-le sur le téléphone, elle s'installe.
-  L'expérience « Expo Go », sans rien installer sur le téléphone 📲
-- **Mode équipe** — `fluttergo host` / `fluttergo join` : toute l'équipe
-  travaille en même temps sur LE même appareil, chaque modification de
-  chacun apparaît instantanément 👥
-- **Mode attach (iPhone sans Mac au quotidien)** — `fluttergo attach` se
-  connecte à une app déjà installée sur l'appareil (une seule fois depuis
-  macOS) et pilote Hot Reload directement depuis Windows, par Wi-Fi 📡
+## Ce que fait Flutter Go
 
-## Flutter Go Desktop (Windows)
+Flutter produit vite, mais le cycle réel — installer le SDK, brancher un
+téléphone, comprendre pourquoi rien n'apparaît, relancer la bonne commande —
+reste la partie ingrate. Flutter Go s'occupe de ce cycle :
 
-Depuis **0.10.0**, l'installateur contient aussi **Flutter Go Desktop** —
-l'application graphique pour débutants (`gui/`, Flutter for Windows).
-Double-cliquez sur « Flutter Go Desktop » (Menu Démarrer / Bureau) : le
-même moteur que le CLI, en boutons.
+- **Diagnostic** : ce qui est installé, ce qui manque, et quoi faire pour
+  chaque point bloquant.
+- **Appareils** : téléphones en USB ou en Wi-Fi, y compris ceux qu'adb voit
+  mais qui ne sont pas encore autorisés.
+- **Exécution** : lancement du projet avec **Hot Reload automatique** et
+  **Hot Restart** toujours accessibles.
+- **Partage** : compilation d'un APK et installation sur un téléphone par
+  **QR code**, sans store ni câble.
+- **Équipe** : plusieurs développeurs sur un même appareil, journaux et
+  fichiers synchronisés.
 
-| Écran | Ce qu'il fait (via le CLI) |
+Deux entrées possibles, même moteur : **Flutter Go Desktop** (application
+Windows) et le **CLI `fluttergo`** (terminal, Windows/macOS/Linux).
+
+## Flutter Go Desktop — les écrans
+
+| Écran | Ce qu'il fait |
 |---|---|
-| Tableau de bord | Vue d'ensemble : diagnostic, appareils, raccourcis |
-| Diagnostic | `fluttergo doctor --json` → feux vert/orange/rouge + actions correctives |
-| Appareils | `fluttergo devices --json` (adb) — jamais d'appareil inventé |
-| Projet Flutter | choisir un dossier → valider → `flutter pub get` → cibles → run |
-| Connexion USB | parcours guidé câble + détection automatique |
-| Connexion sans fil | même réseau Wi-Fi ; Android 11+ (code d'appairage) ou TCP/IP 5555 |
-| Partage APK | build + serveur local + **QR code** (IP LAN réelle) |
-| Collaboration | `host` / `join` — session d'équipe sur le même appareil |
-| Console | logs temps réel (info / avert. / erreur), copier/effacer |
-| Paramètres | (re)détection du CLI, chemin manuel, à propos |
+| Tableau de bord | Où j'en suis, et quelle est la prochaine étape utile |
+| Diagnostic | `fluttergo doctor --json` traduit : cause, conséquence, correction |
+| Appareils | ce qu'adb confirme, transport (USB/Wi-Fi/émulateur), états bloqués |
+| Projet Flutter | choisir un dossier, le valider, résoudre les dépendances, cibler |
+| Connexion USB | parcours guidé et détection automatique |
+| Connexion sans fil | appairage Android 11+ ou bascule TCP/IP après un USB |
+| Partage APK | compilation, serveur local, QR code et test de joignabilité |
+| Collaboration | `host` / `join`, adresse et jeton copiables |
+| Console | toutes les opérations, filtrables et copiables |
+| Paramètres | détection du CLI, chemin manuel vérifié, à propos |
 
-### Aperçu — captures de l'app réelle (Linux, mêmes écrans que Windows)
+La Desktop **pilote le CLI réel** : elle n'implémente pas Flutter à sa place
+et ne modifie pas vos projets. `fluttergo` reste utilisable seul.
 
-_Captures réellement rendues par l'app ; données détectées réelles (CLI 0.10.0)._
+### Aperçu
+
+_Images générées par le moteur Flutter depuis le code de l'application
+(`gui/test/_screenshots_test.dart`), avec des données d'exemple._
 
 | | |
 |---|---|
@@ -69,72 +69,44 @@ _Captures réellement rendues par l'app ; données détectées réelles (CLI 0.1
 | ![Partage APK](docs/screenshots/07-partage-apk.png) | ![Collaboration](docs/screenshots/08-collaboration.png) |
 | ![Console](docs/screenshots/09-console.png) | ![Paramètres](docs/screenshots/10-parametres.png) |
 
-Notes honnêtes : la GUI est **Windows-only** ; iOS depuis Windows reste
-limité par Apple (build/sign exigent macOS — seule la connexion « attach »
-à une app déjà installée fonctionne depuis Windows). La GUI orchestre le
-CLI ; elle ne le remplace pas (`fluttergo` reste utilisable seul).
-Développement : `docs/GUI-FLUTTER-DESKTOP.md`.
-
 ## Installation
 
-> 📥 **Téléchargement public** : l'installateur Windows officiel est disponible
-> sur le site Flutter Go — <https://emstronglezin-cmd.github.io/fluttergo-site/>
-> (avec sommes de contrôle SHA-256 et le manuel PDF).
+> 📖 Manuel complet (installation, usage, dépannage) :
+> [docs/MANUEL.md](docs/MANUEL.md)
 
-> 📖 Un **manuel complet d'installation et d'utilisation** est disponible dans
-> [docs/MANUEL.md](docs/MANUEL.md) (constat de `doctor`, Wi-Fi, QR code,
-> mode équipe, iPhone, portail Pro, dépannage).
-
-### Windows (installateur — recommandé)
+### Windows — installateur (recommandé)
 
 1. Téléchargez `FlutterGo-Setup-<version>.exe` depuis le
-   [site Flutter Go](https://emstronglezin-cmd.github.io/fluttergo-site/)
-   (ou, en tant que collaborateur, depuis les
-   [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases))
-2. Double-cliquez sur l'installateur
-3. **Rien à choisir** — l'installateur ajoute automatiquement `fluttergo` au PATH
-   utilisateur, installe **Flutter Go Desktop** à côté et crée les raccourcis
-   (Menu Démarrer ; raccourci Bureau pour la GUI, décochable)
-4. Terminez l'installation
-5. **Ouvrez un NOUVEAU terminal** (PowerShell, CMD ou Windows Terminal)
-6. Vérifiez :
+   [site Flutter Go](https://emstronglezin-cmd.github.io/fluttergo-site/) ou
+   les [Releases GitHub](https://github.com/emstronglezin-cmd/fluttergo/releases).
+2. Lancez l'installateur : installation **par utilisateur**, sans droits
+   administrateur, dans `%LOCALAPPDATA%\Programs\FlutterGo`.
+3. `fluttergo` est ajouté au **PATH utilisateur** automatiquement, et Flutter
+   Go Desktop apparaît dans le Menu Démarrer (raccourci Bureau optionnel).
+4. **Ouvrez un nouveau terminal**, puis vérifiez :
 
 ```powershell
 fluttergo --version
 fluttergo doctor
 ```
 
-Détails de l'installateur :
+L'installateur installe **Flutter Go uniquement**. Les SDK (Flutter, Android,
+Java) ne sont pas embarqués : `fluttergo doctor` les détecte et dit
+précisément ce qui manque.
 
-- Installation **par utilisateur** dans `%LOCALAPPDATA%\Programs\FlutterGo`
-  — **aucun droit administrateur requis**
-- Le PATH **utilisateur** est modifié automatiquement (jamais le PATH système),
-  sans créer de doublons
-- Entrée de désinstallation propre dans « Applications installées » de Windows
-  (la désinstallation retire aussi l'entrée PATH ajoutée)
-- Si le PATH n'est pas pris en compte dans un terminal déjà ouvert, ouvrez-en un nouveau
+Une archive `FlutterGo-Portable-<version>.zip` (CLI + Flutter Go Desktop,
+sans installation) est publiée à chaque release.
 
-Une archive portable `FlutterGo-Portable-<version>.zip` (juste `fluttergo.exe` +
-le bundle `gui\` de Flutter Go Desktop, aucun installateur) est aussi publiée
-à chaque release.
+### Prérequis réels
 
-#### Dépannage Windows
-
-| Problème | Solution |
+| Outil | Nécessaire pour |
 |---|---|
-| `fluttergo : commande introuvable` | Ouvrez un **nouveau** terminal : les terminaux déjà ouverts ne voient pas le PATH mis à jour. Sinon, relancez l'installateur : l'ajout au PATH utilisateur est automatique et idempotent. |
-| PATH toujours pas pris en compte | Déconnectez/reconnectez votre session Windows, ou vérifiez `HKCU\Environment\Path` (doit contenir `%LOCALAPPDATA%\Programs\FlutterGo`). |
-| `[FAIL] Flutter SDK not found` dans `fluttergo doctor` | Installez le [SDK Flutter](https://docs.flutter.dev/get-started/install/windows) et assurez-vous que `flutter` est sur votre PATH. Flutter Go pilote le SDK officiel, il ne le remplace pas. |
-| `[FAIL] Android SDK` | Installez Android Studio (ou les command-line tools), puis `flutter config --android-sdk <chemin>` et définissez `ANDROID_HOME`. |
-| `ADB` indisponible / 0 device | Vérifiez le câble et le « Débogage USB » sur le téléphone ; `adb devices` doit lister l'appareil. Vous pouvez pointer un adb précis via la variable `FLUTTERGO_ADB`. |
-
-> Note : l'installateur installe **Flutter Go uniquement**. Les SDK de
-> développement (Flutter, Android, Java) ne sont pas embarqués : `fluttergo doctor`
-> les détecte et vous dit exactement ce qui manque.
+| SDK Flutter | tout (Flutter Go le pilote, ne le remplace pas) |
+| SDK Android + JDK 17 | compiler un APK, lancer sur Android |
+| adb (Platform-Tools) | détecter un appareil USB ou Wi-Fi |
+| macOS + Xcode | compiler/signer une app iOS — impossible depuis Windows |
 
 ### Depuis les sources
-
-Prérequis : [SDK Dart](https://dart.dev/get-dart) ≥ 3.5
 
 ```bash
 git clone https://github.com/emstronglezin-cmd/fluttergo.git
@@ -143,150 +115,127 @@ dart pub get
 dart pub global activate --source path .
 ```
 
-La commande `fluttergo` est alors disponible partout dans votre terminal.
-
 ### Compiler l'installateur soi-même (Windows)
 
-Prérequis : SDK Dart + [Inno Setup 6](https://jrsoftware.org/isinfo.php)
-(`choco install innosetup` ou `winget install JRSoftware.InnoSetup`).
+Prérequis : SDK Dart, SDK Flutter, [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```powershell
-# 1. Build du binaire natif (pub get + analyze + tests + compile + smoke test)
+# 1. CLI : pub get + analyse + tests + binaire natif + test de démarrage
 powershell -ExecutionPolicy Bypass -File scripts\build_windows.ps1
 
-# 2. Packaging (installateur + zip portable dans dist\)
+# 2. Desktop : analyse + tests + build Windows Release + test de démarrage
+powershell -ExecutionPolicy Bypass -File scripts\build_gui_windows.ps1
+
+# 3. Installateur + archive portable, dans dist\
 powershell -ExecutionPolicy Bypass -File scripts\package_windows.ps1
 
-# 3. Vérification de bout en bout (install silencieuse + checks + désinstallation)
+# 4. Vérification de bout en bout (installation silencieuse, contrôles, désinstallation)
 powershell -ExecutionPolicy Bypass -File scripts\verify_installation.ps1 `
     -Artifact dist\FlutterGo-Setup-<version>.exe -Uninstall
 ```
 
-## Utilisation
+Les scripts échouent si les numéros de version divergent entre le CLI, la
+Desktop et le tag Git : une build livrée ne peut pas afficher une version qui
+n'existe pas.
+
+## Utilisation du CLI
 
 ```bash
-# Vérifier votre environnement
-fluttergo doctor
-
-# Lister les appareils
-fluttergo devices
-
-# Lancer votre app avec Hot Reload automatique
+fluttergo doctor            # diagnostic de l'environnement
+fluttergo devices           # appareils connectés
 cd mon_projet_flutter
-fluttergo run
+fluttergo run               # lancement + Hot Reload automatique
 ```
 
 ### Sans câble (Wi-Fi)
 
 ```bash
-# Première fois : branchez le téléphone en USB une seule fois
-fluttergo wifi            # passe le téléphone en mode Wi-Fi et s'y connecte
-
-# Ensuite, débranchez le câble — tout se fait par le réseau :
-fluttergo run
-
-# Android 11+ (sans aucun câble du tout) :
-fluttergo wifi pair <ip>:<port>     # code d'appairage affiché sur le téléphone
-fluttergo wifi connect <ip>
+fluttergo wifi                        # première fois, en USB : bascule TCP/IP
+fluttergo wifi pair <ip>:<port>       # Android 11+ : code d'appairage
+fluttergo wifi connect <ip>           # connexions suivantes
 ```
 
-Modifiez un fichier dans `lib/` → l'app se recharge instantanément. ✨
-
-### Installer l'app sur un téléphone via QR code
+### Installer l'app par QR code
 
 ```bash
 cd mon_projet_flutter
 fluttergo share
 ```
 
-1. La CLI compile l'APK debug et affiche un QR code dans le terminal
-2. Scannez-le avec le téléphone (même Wi-Fi que le PC)
-3. Téléchargez et installez — c'est tout, rien à installer sur le téléphone
+Le CLI compile l'APK, démarre un serveur local et affiche un QR code avec
+l'adresse IP du poste (jamais `localhost`). Le téléphone, sur le même Wi-Fi,
+scanne, télécharge et installe.
 
-> Astuce : `fluttergo share --no-build` réutilise le dernier APK compilé.
-> Le SDK Android est nécessaire sur le PC pour compiler (pas sur le téléphone).
-
-### Travail d'équipe sur un appareil partagé
+### Travailler à plusieurs sur un appareil
 
 ```bash
-# Sur le PC connecté à l'appareil partagé (le "host") :
-fluttergo host
-# → affiche une commande à partager, ex. :
-#   fluttergo join 192.168.1.5:51234 --token AbCdEf123456
-
-# Sur le PC de chaque coéquipier (même réseau) :
-fluttergo join 192.168.1.5:51234 --token AbCdEf123456          # logs live + reload à la demande
-fluttergo join 192.168.1.5:51234 --token AbCdEf123456 --watch  # + push auto de vos modifs lib/
+fluttergo host                                  # sur le PC relié à l'appareil
+fluttergo join <ip>:<port> --token <jeton>      # sur le PC de chaque coéquipier
+fluttergo join <ip>:<port> --token <jeton> --watch   # + envoi auto de lib/
 ```
 
-Avec `--watch` : chaque coéquipier édite son propre code localement ;
-dès qu'il sauvegarde, ses fichiers sont poussés vers l'hôte et l'app se
-recharge sur l'appareil partagé. Tout le monde voit tout, en temps réel.
-
-### iPhone : un Mac une fois, Windows tous les jours
-
-Le build/signature iOS exige macOS (contrainte Apple). Mais ensuite,
-**plus besoin du Mac** :
+### iPhone : installer une fois depuis macOS, développer depuis Windows
 
 ```bash
-# 1. Sur le Mac (une seule fois par projet) :
-flutter run -d <iphone>        # installe l'app debug signée sur l'iPhone
-
-# 2. De retour sur Windows, tous les jours :
-cd mon_projet_flutter
-fluttergo attach               # découvre l'app sur le réseau et s'y connecte
+flutter run -d <iphone>   # sur le Mac, une seule fois par projet
+fluttergo attach          # ensuite, depuis Windows, en Wi-Fi
 ```
 
-L'app tourne, vous modifiez `lib/` → Hot Reload instantané sur l'iPhone,
-directement depuis Windows. Limites : toute modification native (plugins,
-permissions) exige un nouveau build → retour Mac ; avec un compte Apple
-gratuit l'app expire au bout de 7 jours (365 jours avec le compte payant).
+## Plateformes — état réel
 
-## Plateformes supportées
+| Plateforme | CLI | Desktop |
+|---|---|---|
+| Windows 10/11 | ✅ | ✅ |
+| macOS / Linux | ✅ (Dart pur) | — (Desktop est Windows-only) |
+| Android USB / émulateur | ✅ | ✅ |
+| Web (Chrome / Edge) | ✅ | ✅ |
+| iOS — build et signature | ❌ exige macOS (contrainte Apple) | ❌ |
+| iOS — développement quotidien | ✅ `fluttergo attach` après une installation initiale depuis macOS | ✅ |
+| Windows (Hot Reload depuis un autre PC) | via `fluttergo run` | — |
 
-| Plateforme | Statut |
+## Limites assumées
+
+- Flutter Go **pilote** le SDK Flutter officiel : aucune magie, aucun fork.
+- Compiler ou signer une app iOS depuis Windows est impossible (Apple).
+- Le partage APK exige que le téléphone soit sur le même réseau local ;
+  certains hotspots isolent les clients entre eux.
+- Le serveur de partage ne publie pas de compteur de téléchargements.
+- Aucune télémétrie : Flutter Go n'envoie aucune donnée.
+
+## Tests
+
+```bash
+# CLI (61 tests) — analyse statique et tests unitaires + intégration HTTP
+cd cli/fluttergo && dart pub get && dart analyze && dart test
+
+# Flutter Go Desktop (46 tests) — modèles, widgets, et rendu des 10 écrans
+# à trois largeurs de fenêtre (aucun débordement toléré)
+cd gui && flutter pub get && flutter analyze && flutter test
+
+# Portail d'abonnement (17 tests)
+cd web && npm ci && npm test
+```
+
+Guide détaillé, y compris la vérification de l'installateur :
+[docs/COMMENT-TESTER.md](docs/COMMENT-TESTER.md).
+
+## Documentation
+
+| Document | Contenu |
 |---|---|
-| Web (Chrome/Edge) | ✅ Validé |
-| Android (USB / émulateur) | ✅ Supporté |
-| iOS — Hot Reload depuis Windows | ✅ `fluttergo attach` (après install initiale depuis macOS) |
-| iOS — build/signature | ⚠️ Exige macOS + Xcode (contrainte Apple), une fois par projet |
-| macOS / Linux | ✅ La CLI fonctionne (Dart pur) |
+| [docs/MANUEL.md](docs/MANUEL.md) | installation, usage, dépannage |
+| [docs/GUI-FLUTTER-DESKTOP.md](docs/GUI-FLUTTER-DESKTOP.md) | architecture de l'application Desktop |
+| [docs/COMMENT-TESTER.md](docs/COMMENT-TESTER.md) | exécuter les tests, vérifier un installateur |
+| [brand/GUIDELINES.md](brand/GUIDELINES.md) | identité visuelle et emplacements de la marque |
+| [docs/DUE_DILIGENCE.md](docs/DUE_DILIGENCE.md) | dossier de cession (périmètre, actifs, état vérifié) |
+| [SECURITY.md](SECURITY.md) | modèle de menaces et signalement |
+| [CHANGELOG.md](CHANGELOG.md) | historique des versions |
 
-## Comment ça marche ?
+## Portail d'abonnement (`web/`)
 
-Flutter Go pilote le daemon officiel de Flutter (`flutter run --machine`
-et `flutter attach --machine`) : aucune magie obscure, aucun fork du SDK.
-Le watcher surveille vos fichiers `.dart`, envoie les commandes
-`app.restart` au daemon et affiche les logs.
-
-## Feuille de route
-
-- [x] Reconnexion automatique (débrancher/rebrancher sans relancer)
-- [x] Pairing Wi-Fi sans câble (`fluttergo wifi`)
-- [x] Installation depuis un QR code (`fluttergo share`)
-- [x] Multi-appareils simultanés (`fluttergo run --all`)
-- [x] Mode attach iPhone depuis Windows (`fluttergo attach`)
-- [ ] **Interface graphique** Flutter Desktop pour Windows — spec : [docs/GUI-FLUTTER-DESKTOP.md](docs/GUI-FLUTTER-DESKTOP.md) (roadmap **v0.9.0**, non livrée — le CLI reste le seul outil installable en 0.8.x)
-- [ ] Validation réelle de la boucle iPhone ↔ Windows sur matériel Apple
-- [ ] Hot Reload sans fil sur l'APK partagé (rechargement à distance)
-- [ ] Logs enrichis (filtres, recherche)
-
-## Contribuer
-
-Les PR sont bienvenues ! Ouvrez une issue pour discuter d'une fonctionnalité.
-
-```bash
-cd cli/fluttergo
-dart analyze   # doit être propre
-dart test      # tests unitaires
-```
-
-## Flutter Go Pro et portail d'abonnement
-
-Le portail externe de Flutter Go se trouve dans [web](web/). Il propose un
-abonnement Pro à **1 EUR par mois**, avec inscription, connexion, session
-serveur et redirection vers le checkout SasPay. Les données de carte ne sont
-jamais stockées par Flutter Go.
+Le portail Flutter Go Pro (inscription, session serveur, redirection vers le
+checkout SasPay) vit dans `web/`. Aucune donnée de carte n'est stockée par
+Flutter Go, et le montant est imposé côté serveur.
 
 ```bash
 cd web
@@ -295,13 +244,19 @@ cp .env.example .env
 npm start
 ```
 
-Avant la production, renseignez le contrat marchand SasPay dans `web/.env` :
-`SASPAY_CHECKOUT_URL`, ou `SASPAY_API_URL` avec `SASPAY_API_KEY`, ainsi que
-`SASPAY_WEBHOOK_SECRET`. Le serveur impose le prix côté backend et traite les
-webhooks de manière idempotente. Voir [web/README.md](web/README.md) pour le
-déploiement Render manuel, la différence preview/production et les
-vérifications à demander à SasPay.
+Le contrat marchand SasPay doit être confirmé avant toute mise en production :
+voir [web/README.md](web/README.md).
+
+## Contribuer
+
+Les issues et pull requests sont bienvenues. Avant de proposer un changement :
+
+```bash
+cd cli/fluttergo && dart analyze && dart test
+cd ../../gui && flutter analyze && flutter test
+```
 
 ## Licence
 
-[MIT](LICENSE) — utilisez-le, modifiez-le, partagez-le librement.
+[MIT](LICENSE) — utilisation, modification et redistribution libres, y compris
+commerciales, sous réserve de conserver la mention de copyright.

@@ -70,7 +70,23 @@ try {
     if ($proc.ExitCode -ne 0) { throw "smoke test exited with code $($proc.ExitCode)" }
     Write-Host 'Smoke test OK'
 
-    Step "Version: $((Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim())"
+    # --- VERSION CONSISTENCY -----------------------------------------------------
+# The GUI shows Brand.appVersion ("A propos") and the CLI reports its own
+# version; both must match the pubspec files, otherwise a shipped build would
+# display a version that no longer exists. This check fails the build early.
+Step 'Version consistency (CLI / GUI / Brand.appVersion)'
+$cliPubspec = Join-Path $RepoRoot 'cli\fluttergo\pubspec.yaml'
+$cliVersion = (Select-String -Path $cliPubspec -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim()
+$cliDartVersion = (Select-String -Path (Join-Path $RepoRoot 'cli\fluttergo\lib\src\version.dart') -Pattern "flutterGoVersion = '([^']+)'").Matches[0].Groups[1].Value
+$guiVersionRaw = (Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim()
+$guiVersion = ($guiVersionRaw -split '\+')[0]
+$brandVersion = (Select-String -Path 'lib\src\brand.dart' -Pattern "appVersion = '([^']+)'").Matches[0].Groups[1].Value
+if ($cliVersion -ne $cliDartVersion) { throw "CLI pubspec ($cliVersion) != version.dart ($cliDartVersion)" }
+if ($guiVersion -ne $brandVersion) { throw "GUI pubspec ($guiVersion) != Brand.appVersion ($brandVersion)" }
+if ($cliVersion -ne $guiVersion) { throw "CLI version ($cliVersion) != GUI version ($guiVersion)" }
+Write-Host "Versions aligned: $cliVersion"
+
+Step "Version: $((Select-String -Path 'pubspec.yaml' -Pattern '^version:\s*(.+)$').Matches[0].Groups[1].Value.Trim())"
     Write-Host ''
     Write-Host "BUILD OK -> $ExePath" -ForegroundColor Green
     $total = (Get-ChildItem $ReleaseDir -Recurse -File | Measure-Object -Property Length -Sum).Sum

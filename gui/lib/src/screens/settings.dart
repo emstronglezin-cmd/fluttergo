@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../brand.dart';
 import '../state_scope.dart';
 import '../widgets.dart';
 
-/// Paramètres : détection/chemin du CLI, version, à propos.
+/// Paramètres : où Flutter Go trouve son CLI, et ce qu'est ce produit.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -15,6 +14,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _manualPath = TextEditingController();
+  bool _applying = false;
+  String? _applyError;
+  bool? _applyOk;
 
   @override
   void dispose() {
@@ -22,89 +24,164 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
+  Future<void> _applyManualPath() async {
+    final state = AppStateScope.of(context);
+    setState(() {
+      _applying = true;
+      _applyError = null;
+      _applyOk = null;
+    });
+    final ok = await state.applyManualCliPath(_manualPath.text);
+    if (!mounted) return;
+    setState(() {
+      _applying = false;
+      _applyOk = ok;
+      _applyError = ok
+          ? null
+          : 'Ce chemin ne répond pas à « --version ». Vérifiez qu’il pointe vers '
+              'fluttergo.exe.';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppStateScope.of(context);
+    final detected = state.cliReady == true;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.fromLTRB(24, 22, 24, 28),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Paramètres', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-        const SizedBox(height: 16),
+        const ScreenHeader(
+          title: 'Paramètres',
+          subtitle: 'Détection du CLI, chemin manuel et informations produit.',
+        ),
         Panel(
-          icon: Icons.settings_ethernet,
+          icon: Icons.terminal,
           title: 'Flutter Go CLI',
+          subtitle: 'L’interface pilote ce binaire ; il doit être installé sur ce poste.',
           trailing: FilledButton.icon(
             onPressed: state.probing ? null : state.probeCli,
-            icon: state.probing
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Icon(Icons.radar),
+            icon: state.probing ? const InlineSpinner(size: 14) : const Icon(Icons.radar),
             label: Text(state.probing ? 'Détection…' : 'Redétecter'),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _Row('État', state.cliReady == true ? 'Détecté' : state.probing ? 'Détection…' : 'Introuvable'),
-            _Row('Version', state.cliVersion),
-            _Row('Chemin', state.cliPath.isEmpty ? '—' : state.cliPath),
-            _Row('Détection via', state.cliSource),
+            InfoRow(
+              label: 'État',
+              value: detected ? 'Détecté' : (state.probing ? 'Détection en cours…' : 'Introuvable'),
+            ),
+            InfoRow(label: 'Version', value: state.cliVersion),
             if (state.cliPath.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: () => Clipboard.setData(ClipboardData(text: state.cliPath)),
-                  icon: const Icon(Icons.copy, size: 16),
-                  label: const Text('Copier le chemin du CLI'),
+              InfoRow(label: 'Chemin', value: state.cliPath, mono: true, copyable: true),
+              InfoRow(label: 'Détection via', value: state.cliSource),
+            ],
+            if (!detected && !state.probing && state.cliError != null) ...[
+              const SizedBox(height: 10),
+              Callout(tone: CalloutTone.warning, message: state.cliError!),
+            ],
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 6),
+            const Text('Chemin manuel',
+                style: TextStyle(fontWeight: FontWeight.w800, color: Brand.navy, fontSize: 13)),
+            const SizedBox(height: 4),
+            const Text(
+              'À utiliser si le CLI est installé ailleurs que dans le PATH. Le chemin est '
+              'vérifié réellement avant d’être retenu.',
+              style: TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.4),
+            ),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                child: TextField(
+                  controller: _manualPath,
+                  decoration: const InputDecoration(
+                    hintText: r'C:\Users\vous\AppData\Local\Programs\FlutterGo\fluttergo.exe',
+                  ),
+                  onSubmitted: (_) => _applyManualPath(),
                 ),
               ),
-            ],
-            const SizedBox(height: 10),
-            const Divider(),
-            const Text('Chemin manuel (prioritaire)', style: TextStyle(fontWeight: FontWeight.w800, color: Brand.navy)),
-            const SizedBox(height: 6),
-            Row(children: [
-              Expanded(child: TextField(controller: _manualPath, decoration: const InputDecoration(hintText: r'C:\…\fluttergo.exe'))),
-              const SizedBox(width: 8),
-              OutlinedButton(
-                onPressed: () {
-                  final p = _manualPath.text.trim();
-                  if (p.isNotEmpty) {
-                    state.svc.resolved = (p, 'réglage (à appliquer)');
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Chemin enregistré — cliquez Redétecter.')));
-                  }
-                },
-                child: const Text('Appliquer'),
+              const SizedBox(width: 10),
+              FilledButton(
+                onPressed: _applying ? null : _applyManualPath,
+                child: _applying
+                    ? const InlineSpinner(size: 14)
+                    : const Text('Vérifier et appliquer'),
               ),
             ]),
+            if (_applyOk == true || _applyError != null) ...[
+              const SizedBox(height: 10),
+              Callout(
+                tone: _applyOk == true ? CalloutTone.success : CalloutTone.error,
+                message: _applyOk == true
+                    ? 'CLI validé et configuré : ${state.cliVersion}'
+                    : _applyError!,
+              ),
+            ],
           ]),
         ),
-        const SizedBox(height: 14),
-        const Panel(
-          icon: Icons.info_outline,
-          title: 'À propos',
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Flutter Go Desktop ${Brand.appVersion}'),
-            Text('Licence MIT — open source.'),
-            SizedBox(height: 6),
-            Text('Flutter Go pilote le SDK Flutter officiel ; il ne le remplace pas. '
-                'L’installation initiale iOS exige macOS (contrainte Apple).',
-                style: TextStyle(color: Color(0xFF7A849E))),
-          ]),
-        ),
+        const SizedBox(height: 16),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Panel(
+              icon: Icons.info_outline,
+              title: 'À propos',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Image.asset('assets/brand/fluttergo_mark.png', width: 44, height: 44),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Flutter Go Desktop',
+                          style: TextStyle(
+                              fontSize: 14, fontWeight: FontWeight.w800, color: Brand.navy)),
+                      Text('Centre de contrôle pour le développement Flutter',
+                          style: TextStyle(fontSize: 11.5, color: Brand.inkSoft)),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 14),
+                const InfoRow(label: 'Version', value: 'v${Brand.appVersion}'),
+                const InfoRow(label: 'Interface', value: 'Flutter for Windows'),
+                const InfoRow(label: 'CLI associé', value: 'fluttergo'),
+                const SizedBox(height: 10),
+                const Text(
+                  'Flutter Go est un outil indépendant, sans lien avec Google. Il pilote le SDK '
+                  'Flutter officiel sans le modifier ni le remplacer.',
+                  style: TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.45),
+                ),
+              ]),
+            ),
+          ),
+          const SizedBox(width: 16),
+          const Expanded(
+            child: Panel(
+              icon: Icons.gavel_outlined,
+              title: 'Licence & attributions',
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Flutter Go est distribué sous licence MIT.',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                SizedBox(height: 8),
+                Text(
+                  'Le texte complet de la licence est installé avec l’application '
+                  '(LICENSE.txt, dans le dossier d’installation) et publié dans le dépôt.',
+                  style: TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.45),
+                ),
+                SizedBox(height: 12),
+                Divider(),
+                SizedBox(height: 6),
+                Text('Composants tiers',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Brand.navy)),
+                SizedBox(height: 6),
+                Text(
+                  'Flutter et Dart (BSD-3-Clause), paquets Flutter (qr_flutter, file_selector) '
+                  'sous licence BSD. Les attributions complètes accompagnent le code source.',
+                  style: TextStyle(fontSize: 12, color: Brand.inkSoft, height: 1.45),
+                ),
+              ]),
+            ),
+          ),
+        ]),
       ]),
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
-  final String label, value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 125, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF7A849E)))),
-          Expanded(child: SelectableText(value)),
-        ]),
-      );
 }

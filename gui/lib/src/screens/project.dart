@@ -81,9 +81,11 @@ class _ProjectScreenState extends State<ProjectScreen> {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('Projet Flutter', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Brand.navy)),
-        const Text('Sélectionnez un dossier existant — l’app le valide, puis tout se lance d’ici.', style: TextStyle(color: Color(0xFF7A849E))),
-        const SizedBox(height: 16),
+        const ScreenHeader(
+          title: 'Projet Flutter',
+          subtitle: 'Sélectionnez un dossier existant : il est vérifié, puis tout se pilote '
+              'depuis cet écran.',
+        ),
         Panel(
           icon: Icons.folder_open,
           title: 'Dossier du projet',
@@ -95,7 +97,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   _Row(label: 'Chemin', value: rc.projectPath!),
                   const SizedBox(height: 8),
                   if (rc.projectValid)
-                    Row(children: const [Icon(Icons.check_circle, color: Brand.ok, size: 20), SizedBox(width: 8), Text('Projet Flutter valide (pubspec.yaml + lib/ présents).', style: TextStyle(color: Color(0xFF1E9E57), fontWeight: FontWeight.w600))])
+                    const Row(children: [Icon(Icons.check_circle, color: Brand.ok, size: 20), SizedBox(width: 8), Text('Projet Flutter valide (pubspec.yaml + lib/ présents).', style: TextStyle(color: Color(0xFF1E9E57), fontWeight: FontWeight.w600))])
                   else
                     Row(children: [const Icon(Icons.error_outline, color: Brand.bad, size: 20), const SizedBox(width: 8), Expanded(child: Text(rc.projectError ?? 'Projet invalide', style: const TextStyle(color: Brand.bad)))]),
                 ]),
@@ -220,6 +222,8 @@ class _LaunchBar extends StatelessWidget {
         const SizedBox(width: 10),
         Text(switch (controller.status) {
           RunStatus.idle => 'En attente',
+          RunStatus.preparing => 'Préparation…',
+          RunStatus.building => 'Compilation…',
           RunStatus.starting => 'Démarrage…',
           RunStatus.running => 'En cours d’exécution',
           RunStatus.stopping => 'Arrêt…',
