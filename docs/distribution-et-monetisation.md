@@ -14,9 +14,9 @@ de création de checkout (`SASPAY_API_URL` + `SASPAY_API_KEY`). La signature et
 le nom exact des événements webhook doivent être alignés avec la documentation
 SasPay, puis `SASPAY_WEBHOOK_SECRET` doit être défini en production.
 
-> Préparé le 2026-08-24. Basé sur l'état du projet : CLI Dart `fluttergo` v0.1.0
-> (`cli/fluttergo`), doctor/devices/run fonctionnels, Hot Reload validé sur Chrome,
-> Android prêt, iOS en détection seule depuis Windows.
+> Révisé le 2026-11-21 pour la version 0.11.0 : CLI et application Desktop
+> livrés, installateur Windows vérifié en CI, portail d'abonnement encore
+> dépendant de la confirmation du contrat marchand SasPay.
 
 ---
 
@@ -35,7 +35,8 @@ SasPay, puis `SASPAY_WEBHOOK_SECRET` doit être défini en production.
 ### 1.2 Étapes concrètes de mise en distribution
 
 #### Étape A — GitHub Releases (immédiat, gratuit)
-1. Créer un repo GitHub public (ou privé au début) `planapp/fluttergo`.
+1. Le dépôt `emstronglezin-cmd/fluttergo` existe ; les Releases sont publiées
+   automatiquement par le workflow `release.yml` (tag `v*`).
 2. Compiler les binaires :
    ```powershell
    cd "cli/fluttergo"
@@ -159,4 +160,5 @@ de clé statique suffisent pour valider avant d'industrialiser).
    futur service de build iOS cloud (résout le blocage Windows→iOS) sont les
    deux leviers payants naturels, vendus ~12 €/mois via Stripe.
 3. **Prochaine action immédiate** : créer le repo GitHub, retirer
-   `publish_to: none`, écrire le README, compiler et publier la v0.1.0.
+   `publish_to: none`, écrire le README, compiler et publier la version
+   courante (voir `CHANGELOG.md`).

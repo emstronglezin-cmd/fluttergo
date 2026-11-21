@@ -59,7 +59,7 @@ et ne modifie pas vos projets. `fluttergo` reste utilisable seul.
 ### Aperçu
 
 _Images générées par le moteur Flutter depuis le code de l'application
-(`gui/test/_screenshots_test.dart`), avec des données d'exemple._
+(`gui/test/screenshots_generator.dart`), avec des données d'exemple._
 
 | | |
 |---|---|

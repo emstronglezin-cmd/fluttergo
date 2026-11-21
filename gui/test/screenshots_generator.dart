@@ -1,10 +1,17 @@
 // Générateur des captures de documentation.
 //
-// Ce n'est pas un test métier : il rend réellement les écrans avec le moteur
-// Flutter (polices réelles chargées depuis le SDK) et écrit les PNG dans
-// docs/screenshots/. Les images publiées sont donc le rendu effectif du code.
+// Ce n'est pas un test métier, et le fichier ne porte volontairement pas le
+// suffixe `_test.dart` : `flutter test` ne le ramasse donc pas. Un rendu
+// d'image dépend de la plateforme (polices, antialiasing), ce qui en ferait un
+// test instable en intégration continue ; l'exécuter là-bas n'apporterait rien.
 //
-//   flutter test test/_screenshots_test.dart --update-goldens
+// Pour régénérer les captures de docs/screenshots/ après une modification de
+// l'interface :
+//
+//   cd gui
+//   flutter test test/screenshots_generator.dart --update-goldens
+//
+// Les images publiées sont ainsi exactement le rendu du code.
 //
 // Les données affichées viennent de la fixture de test (FakeCliService) : ce
 // sont des données d'exemple, jamais une prétention de mesure réelle.
