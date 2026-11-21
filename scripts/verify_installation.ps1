@@ -137,6 +137,15 @@ if ($Uninstall) {
         if (-not (Test-Path $uninst)) { throw "not found: $uninst" }
     }
     if (Test-Path $uninst) {
+        # Diagnostic: identify anything still holding the CLI binary. A locked
+        # file is the only realistic reason an uninstaller leaves it behind,
+        # and guessing is not an option when a user reports it.
+        $lockedBy = Get-Process -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -and $_.Path -like "$InstallDir*" } |
+            Select-Object -ExpandProperty Path -Unique
+        if ($lockedBy) {
+            Write-Host "NOTE: processes running from the install dir: $($lockedBy -join ', ')" -ForegroundColor Yellow
+        }
         Write-Host '==> Silent uninstall' -ForegroundColor Cyan
         Start-Process -FilePath $uninst -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
         # The Inno uninstaller copies itself to %TEMP% and returns immediately:
@@ -148,10 +157,29 @@ if ($Uninstall) {
             Start-Sleep -Milliseconds 500
         }
         Check 'install dir removed after uninstall' {
-            if (Test-Path (Join-Path $InstallDir 'fluttergo.exe')) {
-                $left = Get-ChildItem $InstallDir -Recurse -File -ErrorAction SilentlyContinue |
-                    Select-Object -First 5 -ExpandProperty Name
-                throw "fluttergo.exe still present after 60s; remaining files: $($left -join ', ')"
+            $exe = Join-Path $InstallDir 'fluttergo.exe'
+            if (Test-Path $exe) {
+                # Report WHY it survived: sharing violation (still open) and the
+                # plain delete outcome are different defects.
+                $reason = 'unknown'
+                try {
+                    $fs = [System.IO.File]::Open($exe, 'Open', 'ReadWrite', 'None')
+                    $fs.Close()
+                    $reason = 'file is not locked (deletion was skipped)'
+                } catch {
+                    $reason = "file is locked: $($_.Exception.Message)"
+                }
+                $holders = Get-Process -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Path -eq $exe } |
+                    ForEach-Object { "$($_.ProcessName) (pid $($_.Id))" }
+                try {
+                    Remove-Item $exe -Force -ErrorAction Stop
+                    $reason = "$reason; manual deletion then succeeded"
+                } catch {
+                    $reason = "$reason; manual deletion failed: $($_.Exception.Message)"
+                }
+                $holderText = if ($holders) { " holders: $($holders -join ', ')" } else { '' }
+                throw "fluttergo.exe still present after uninstall - $reason$holderText"
             }
         }
         Check 'uninstall entry removed from "Apps & features"' {
