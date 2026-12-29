@@ -1,0 +1,39 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+*.exe
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log
+
+# Coverage
+coverage/
+*.lcov
+
+# Packaging output
+dist/
+
+# Secrets — NEVER commit real environment files
+.env
+.env.local
+
+# Membership portal
+web/node_modules/
+web/data/
+web/*.sqlite
+
+# Flutter GUI
+gui/.dart_tool/
+gui/build/
+gui/.flutter-plugins-dependencies
+gui/.flutter-plugins

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Flutter Go">
+  <defs>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2E58"/>
+      <stop offset="1" stop-color="#0A1428"/>
+    </linearGradient>
+  </defs>
+  <rect x="88" y="88" width="848" height="848" rx="214" fill="url(#badge)"/>
+  <polygon points="273.92,227.42 750.08,227.42 874.7,512 750.08,796.58 273.92,796.58 149.3,512" fill="none" stroke="#F8FAFF" stroke-width="89.28" stroke-linejoin="round"/>
+  <path d="M 321.35 510 L 512 640 L 702.65 510" fill="none" stroke="#FFB020" stroke-width="104.16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
