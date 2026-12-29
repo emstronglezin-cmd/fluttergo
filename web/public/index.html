@@ -1,28 +1,141 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Flutter Go Pro : le développement Flutter sans friction, à 1 € par mois.">
-  <title>Flutter Go Pro · Le raccourci vers le mobile</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="alternate icon" href="/brand-mark.png" type="image/png">
-  <link rel="stylesheet" href="/styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flutter Go Desktop — Outil de développement Flutter unifié</title>
+<meta name="description" content="Application Windows qui unifie tous les flux de développement Flutter : diagnostic, connexion USB/sans fil, hot reload, partage APK, collaboration.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0B1730;color:#F8FAFF;line-height:1.6}
+a{color:#FFB020;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* Hero */
+.hero{text-align:center;padding:80px 20px 60px;background:linear-gradient(180deg,#0B1730 0%,#102040 100%)}
+.hero-logo{width:120px;height:120px;margin-bottom:20px}
+.hero h1{font-size:2.8rem;font-weight:700;margin-bottom:12px;letter-spacing:-0.5px}
+.hero h1 span{color:#FFB020}
+.hero .tagline{font-size:1.25rem;color:#A0B0D0;max-width:600px;margin:0 auto 30px}
+.hero .actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-primary{display:inline-block;background:#FFB020;color:#0B1730;padding:14px 32px;border-radius:8px;font-weight:700;font-size:1.1rem;transition:transform .15s}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-secondary{display:inline-block;border:2px solid #F8FAFF;padding:12px 30px;border-radius:8px;font-weight:600;color:#F8FAFF;transition:background .15s}
+.btn-secondary:hover{background:rgba(255,255,255,0.1)}
+
+/* Features */
+.features{padding:60px 20px;background:#102040}
+.features h2{text-align:center;font-size:2rem;margin-bottom:40px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.feature{background:#1B2E58;border-radius:12px;padding:24px;text-align:left}
+.feature-icon{font-size:2rem;margin-bottom:10px}
+.feature h3{font-size:1.15rem;margin-bottom:6px;color:#FFB020}
+.feature p{font-size:0.95rem;color:#A0B0D0}
+
+/* Screenshots */
+.screenshots{padding:60px 20px;background:#0B1730}
+.screenshots h2{text-align:center;font-size:2rem;margin-bottom:40px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.gallery img{width:100%;border-radius:8px;border:1px solid #1B2E58;transition:transform .15s}
+.gallery img:hover{transform:scale(1.02)}
+.gallery .caption{font-size:0.85rem;color:#7080A0;margin-top:8px;text-align:center}
+
+/* Specs */
+.specs{padding:60px 20px;background:#102040}
+.specs h2{text-align:center;font-size:2rem;margin-bottom:40px}
+.specs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:800px;margin:0 auto}
+.spec{text-align:center;padding:16px}
+.spec .num{font-size:2.2rem;font-weight:700;color:#FFB020}
+.spec .label{font-size:0.9rem;color:#A0B0D0;margin-top:4px}
+
+/* Download */
+.download{padding:60px 20px;text-align:center;background:linear-gradient(180deg,#102040 0%,#0B1730 100%)}
+.download h2{font-size:2rem;margin-bottom:20px}
+.download .file-info{color:#A0B0D0;margin-bottom:30px}
+.download .sha{font-family:monospace;font-size:0.8rem;color:#506080;margin-top:16px}
+
+/* Footer */
+footer{padding:30px 20px;text-align:center;color:#506080;font-size:0.85rem;border-top:1px solid #1B2E58}
+footer a{color:#7080A0}
+
+@media(max-width:600px){.hero h1{font-size:2rem}.hero .tagline{font-size:1rem}}
+</style>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="/"><img class="brand-mark" src="/brand-mark.png" alt="Flutter Go" width="28" height="28"><span>FLUTTER<span class="accent">GO</span></span></a><nav><a href="#features">Fonctions</a><a href="#pricing">Tarif</a><button class="text-button" id="loginLink">Se connecter</button></nav></header>
-  <main>
-    <section class="hero"><div class="hero-copy"><p class="eyebrow">FLUTTER GO / PROTOCOL 01</p><h1>Le mobile.<br><em>Sans l’attente.</em></h1><p class="lede">Un cycle de développement Flutter plus court, plus net, plus proche de votre appareil. Hot Reload, Wi-Fi et sessions d’équipe dans un seul outil.</p><div class="hero-actions"><button class="primary" id="heroCta">Commencer à 1 € <span>↗</span></button><a class="quiet-link" href="https://github.com/emstronglezin-cmd/fluttergo">Voir le projet ↗</a></div></div><div class="hero-panel"><div class="panel-top"><span class="live-dot"></span> SESSION ACTIVE <span class="panel-time">00:03:42</span></div><div class="terminal"><p><span class="muted">$</span> fluttergo run --all</p><p class="success">✓ Pixel 8 <span>connected / wifi</span></p><p class="success">✓ iPhone 15 <span>attached / lan</span></p><p class="accent-line">⚡ hot reload <strong>184 ms</strong></p><p class="cursor">_</p></div><div class="panel-footer"><span>2 devices</span><span>lib/home.dart</span><span>⌘ R</span></div></div></section>
-    <section class="ticker"><span>BUILD LESS</span><span>TEST CLOSER</span><span>SHIP SOONER</span><span>FLUTTERGO PRO / 1€</span></section>
-    <section class="feature-section" id="features"><div class="section-intro"><p class="eyebrow">OUTIL, PAS SURCOUCHE</p><h2>Tout ce qui rapproche<br>l’idée de l’écran.</h2></div><div class="features"><article><span class="feature-number">01</span><h3>Connexion Wi-Fi</h3><p>Débranchez le câble. Gardez le rythme. Android et iPhone restent dans la boucle locale.</p></article><article><span class="feature-number">02</span><h3>Équipe en direct</h3><p>Un appareil partagé, des logs visibles, des modifications synchronisées pour toute l’équipe.</p></article><article><span class="feature-number">03</span><h3>Passage iPhone</h3><p>Installez une fois depuis macOS, puis itérez depuis Windows avec attach et Hot Reload.</p></article></div></section>
-    <section class="pricing" id="pricing"><div><p class="eyebrow">PRO / MENSUEL</p><h2>Un euro pour<br><em>garder le flow.</em></h2><p class="pricing-copy">Le cœur de Flutter Go reste gratuit et open source. Pro finance les fonctions de collaboration et les outils qui font gagner du temps.</p></div><div class="price-card"><div class="price"><span>€</span><strong>1</strong><small>/ mois</small></div><ul><li>Pairing et sessions Wi-Fi</li><li>Sessions d’équipe locales</li><li>Journal des connexions</li><li>Support prioritaire</li></ul><button class="primary wide" id="priceCta">Créer mon compte <span>↗</span></button><p class="fine-print">Paiement sécurisé par SasPay. Annulation à tout moment.</p></div></section>
-    <section class="closing"><p class="eyebrow">READY WHEN YOU ARE</p><h2>Votre prochaine sauvegarde<br>mérite d’être <em>instantanée.</em></h2><button class="outline" id="closingCta">Accéder à Flutter Go Pro ↗</button></section>
-  </main>
-  <footer><span>© 2026 Flutter Go</span><span>OPEN SOURCE / MIT</span><span><a href="https://github.com/emstronglezin-cmd/fluttergo">GitHub ↗</a></span></footer>
-  <dialog id="authDialog"><div class="dialog-head"><span class="brand">FLUTTER<span class="accent">GO</span></span><button class="close" id="closeDialog">×</button></div><div id="authView"><p class="eyebrow" id="authEyebrow">ACCÈS PRO</p><h2 id="authTitle">Créer votre compte.</h2><p class="dialog-copy">Un compte pour votre abonnement, vos sessions et votre espace Flutter Go.</p><form id="authForm"><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Mot de passe<input type="password" name="password" minlength="8" autocomplete="current-password" required></label><button class="primary wide" type="submit" id="authSubmit">Continuer ↗</button></form><button class="switch-auth" id="switchAuth">J’ai déjà un compte</button><p class="form-error" id="formError"></p></div></dialog>
-  <script type="module" src="/app.js"></script>
+
+<div class="hero">
+<div class="container">
+<svg class="hero-logo" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flutter Go">
+<defs><linearGradient id="badge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2E58"/><stop offset="1" stop-color="#0A1428"/></linearGradient></defs>
+<rect x="88" y="88" width="848" height="848" rx="214" fill="url(#badge)"/>
+<polygon points="273.92,227.42 750.08,227.42 874.7,512 750.08,796.58 273.92,796.58 149.3,512" fill="none" stroke="#F8FAFF" stroke-width="89.28" stroke-linejoin="round"/>
+<path d="M 321.35 510 L 512 640 L 702.65 510" fill="none" stroke="#FFB020" stroke-width="104.16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<h1>Flutter Go <span>Desktop</span></h1>
+<p class="tagline">L'application Windows qui unifie tous les flux de développement Flutter — diagnostic, connexion d'appareils, hot reload, partage APK et collaboration.</p>
+<div class="actions">
+<a class="btn-primary" href="https://github.com/emstronglezin-cmd/fluttergo/releases/download/v0.11.0/FlutterGo-Setup-0.11.0.exe">Télécharger v0.11.0 (13 Mo)</a>
+<a class="btn-secondary" href="https://github.com/emstronglezin-cmd/fluttergo">Voir sur GitHub</a>
+</div>
+</div>
+</div>
+
+<div class="features">
+<div class="container">
+<h2>Ce que Flutter Go résout</h2>
+<div class="features-grid">
+<div class="feature"><div class="feature-icon">🔍</div><h3>Diagnostic</h3><p>Vérifie en un clic Flutter, ADB, Java et les variables d'environnement. Chaque échec affiche la cause et la correction.</p></div>
+<div class="feature"><div class="feature-icon">📱</div><h3>Détection USB</h3><p>Appareils détectés réellement via ADB — état autorisé, non autorisé, hors ligne. Jamais de faux « connecté ».</p></div>
+<div class="feature"><div class="feature-icon">📶</div><h3>Connexion sans fil</h3><p>Assistant guidé Android 11+ : port d'appairage distinct du port 5555. La confusion n°1 de la communauté, résolue.</p></div>
+<div class="feature"><div class="feature-icon">🔥</div><h3>Hot Reload</h3><p>Lancez un projet Flutter et déclenchez le Hot Reload et le Hot Restart depuis l'interface graphique.</p></div>
+<div class="feature"><div class="feature-icon">📲</div><h3>Partage APK</h3><p>Build + serveur HTTP local + QR code généré automatiquement. Scannez, téléchargez, testez.</p></div>
+<div class="feature"><div class="feature-icon">👥</div><h3>Collaboration</h3><p>Mode Host/Join : un développeur lance, les teammates rejoignent via token. Logs live, push de fichiers lib/.</p></div>
+</div>
+</div>
+</div>
+
+<div class="screenshots">
+<div class="container">
+<h2>10 écrans, un flux complet</h2>
+<div class="gallery">
+<div><img src="https://raw.githubusercontent.com/emstronglezin-cmd/fluttergo/main/docs/screenshots/01-tableau-de-bord.png" alt="Tableau de bord" loading="lazy"><div class="caption">Tableau de bord</div></div>
+<div><img src="https://raw.githubusercontent.com/emstronglezin-cmd/fluttergo/main/docs/screenshots/02-diagnostic.png" alt="Diagnostic" loading="lazy"><div class="caption">Diagnostic</div></div>
+<div><img src="https://raw.githubusercontent.com/emstronglezin-cmd/fluttergo/main/docs/screenshots/03-appareils.png" alt="Appareils" loading="lazy"><div class="caption">Appareils</div></div>
+<div><img src="https://raw.githubusercontent.com/emstronglezin-cmd/fluttergo/main/docs/screenshots/05-connexion-usb.png" alt="Connexion USB" loading="lazy"><div class="caption">Connexion USB</div></div>
+<div><img src="https://raw.githubusercontent.com/emstronglezin-cmd/fluttergo/main/docs/screenshots/06-connexion-sans-fil.png" alt="Connexion sans fil" loading="lazy"><div class="caption">Connexion sans fil</div></div>
+<div><img src="https://raw.githubusercontent.com/emstronglezin-cmd/fluttergo/main/docs/screenshots/07-partage-apk.png" alt="Partage APK" loading="lazy"><div class="caption">Partage APK</div></div>
+</div>
+</div>
+</div>
+
+<div class="specs">
+<div class="container">
+<h2>Maturité produit</h2>
+<div class="specs-grid">
+<div class="spec"><div class="num">111</div><div class="label">Tests automatisés (100% CI verte)</div></div>
+<div class="spec"><div class="num">10</div><div class="label">Écrans d'interface</div></div>
+<div class="spec"><div class="num">5</div><div class="label">Versions publiées</div></div>
+<div class="spec"><div class="num">v0.11.0</div><div class="label">Dernière version stable</div></div>
+<div class="spec"><div class="num">MIT</div><div class="label">Licence ouverte</div></div>
+<div class="spec"><div class="num">Windows</div><div class="label">10 / 11 (x64)</div></div>
+</div>
+</div>
+</div>
+
+<div class="download">
+<div class="container">
+<h2>Télécharger Flutter Go</h2>
+<p class="file-info">Installateur Windows — 13 Mo — v0.11.0 — Licence MIT</p>
+<a class="btn-primary" href="https://github.com/emstronglezin-cmd/fluttergo/releases/download/v0.11.0/FlutterGo-Setup-0.11.0.exe">Télécharger FlutterGo-Setup-0.11.0.exe</a>
+<p class="sha">SHA-256 : d16833f816b5aaf1a80118a90bd7b4acb344ee7f2029b6a66db4a6e73aabe9e5</p>
+<p style="margin-top:20px"><a class="btn-secondary" href="https://github.com/emstronglezin-cmd/fluttergo/releases/tag/v0.11.0">Toutes les releases</a></p>
+</div>
+</div>
+
+<footer>
+<p>Flutter Go Desktop v0.11.0 — © 2026 — Licence MIT</p>
+<p style="margin-top:8px"><a href="https://github.com/emstronglezin-cmd/fluttergo">GitHub</a> · <a href="https://github.com/emstronglezin-cmd/fluttergo/releases">Releases</a> · <a href="https://github.com/emstronglezin-cmd/fluttergo/blob/main/docs/MANUEL.md">Manuel</a> · <a href="https://github.com/emstronglezin-cmd/fluttergo/blob/main/docs/technical/dossier-technique.md">Dossier technique</a></p>
+</footer>
+
 </body>
 </html>
